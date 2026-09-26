@@ -1,3 +1,5 @@
+Implementando o que foi solicitado em https://github.com/AddressForAll/DCRPec/issues/2
+
 ```sql
 DROP TABLE sample_point CASCADE
 ;
