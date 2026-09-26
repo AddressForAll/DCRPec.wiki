@@ -44,3 +44,25 @@ COMMENT ON FUNCTION geomPoint_to_gidPrefix_vbit
 ----
 SELECT city_name, geomPoint_to_gidPrefix_vbit(geom) as prefix FROM sample_point;
 ```
+Em seguida a cada tabela de pontos de endereços, será necessário montar seu próprio Trigger... Vamos supor que `sample_point2` seja uma tabela desse tipo.
+
+```sql
+CREATE FUNCTION trg_sample_point2_before_insert()
+RETURNS trigger LANGUAGE plpgsql AS $f$
+ BEGIN
+    prefix_int := geomPoint_to_gidPrefix_vbit(geom_pt);
+    local_serial := COALESCE(SELECT MAX(gid & (-4294967296))+1 FROM sample_point2 WHERE gid & 4294967295 = prefix_int::bigint), 1)
+    NEW.id := (prefix_int || local_serial)::bigint;
+    RETURN NEW;
+ END;
+$f$;
+
+-- depois aprimorar para o caso de lotes...
+
+CREATE TRIGGER sample_point2_before_insert
+BEFORE INSERT ON sample_point2_before
+FOR EACH ROW
+EXECUTE FUNCTION trg_sample_point2_before_insert();
+
+INSERT INTO ...RETURNING id;
+
