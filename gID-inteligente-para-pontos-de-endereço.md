@@ -9,13 +9,14 @@ CREATE TABLE sample_point (
 );
 
 INSERT INTO sample_point 
- SELECT 'Sao Paulo', 'POINT(-46.6333 -23.5505)'
- UNION ALL SELECT 'Rio Branco'   , 'POINT(-67.67578125 -9.931641)'
- UNION ALL SELECT 'Recife'       , 'POINT(-34.98046875 -7.9980469)'
- UNION ALL SELECT 'Boa Vista'    , 'POINT(-60.64453125 2.90039063)'
- UNION ALL SELECT 'Porto Alegre' , 'POINT(-51.15234375 29.9707031)'
+ SELECT 'Sao Paulo', 'POINT(-46.63331 -23.55052)'
+ UNION ALL SELECT 'Rio Branco'   , 'POINT(-67.810250 -9.97472)'
+ UNION ALL SELECT 'Recife'       , 'POINT(-34.881301 -8.05428)'
+ UNION ALL SELECT 'Boa Vista'    , 'POINT(-60.644531 2.900391)'
+ UNION ALL SELECT 'Porto Alegre' , 'POINT(-51.152344 29.97066)'
 ;
-CREATE or replace FUNCTION b32ghs_to_vbit( p_val text ) RETURNS varbit AS $f$
+---
+CREATE or replace FUNCTION b32ghs_to_vbit( p_val text, p_bits int DEFAULT NULL) RETURNS varbit AS $f$
  DECLARE
    ch  char;
    ret varbit := b'';
@@ -24,13 +25,22 @@ CREATE or replace FUNCTION b32ghs_to_vbit( p_val text ) RETURNS varbit AS $f$
    FOREACH ch IN ARRAY regexp_split_to_array(p_val,'') LOOP
       ret := ret || (strpos(alphabet,ch)-1)::bit(5)::varbit;
    END LOOP;
-   RETURN ret;
+   RETURN CASE WHEN p_bits IS NULL THEN ret ELSE substring(ret,1,p_bits) END;
  END
 $f$ LANGUAGE PLpgSQL IMMUTABLE;
-COMMENT ON FUNCTION b32ghs_to_vbit(text)
-  IS 'Faster base32 Geohash, string to varbit. Algorithm based on strpos, will be faster in CPP.'
+COMMENT ON FUNCTION b32ghs_to_vbit(text,int)
+  IS 'Faster base32 Geohash, string to varbit, with optional truncation. Algorithm based on strpos.'
 ;
 
-select *, b32ghs_to_vbit(ghs6) as bitstr from (select city_name, ST_GeoHash(geom,6) as ghs6 from sample_point) t ;
-
+CREATE or replace FUNCTION geomPoint_to_gidPrefix_vbit(p_pt geometry(Point, 4326)) RETURNS varbit
+ LANGUAGE SQL IMMUTABLE PARALLEL SAFE
+BEGIN ATOMIC
+  SELECT (b'0'||b32ghs_to_vbit(ghs7,31)) 
+  FROM (SELECT ST_GeoHash(p_pt,7)) t(ghs7);
+END;
+COMMENT ON FUNCTION geomPoint_to_gidPrefix_vbit
+  IS 'Converts point into a binary geohash of 32-1 bits, with fist bit in zero.'
+;
+----
+SELECT city_name, geomPoint_to_gidPrefix_vbit(geom) as prefix FROM sample_point;
 ```
