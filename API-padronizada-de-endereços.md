@@ -19,3 +19,6 @@ As respostas são pacotes JSON, mas seu *status HTTP* apoia principalmente na tr
 * status **202**: *Accepted*. O JSON informa ID de Job, etc. mas não diz que aceitou nem que não aceitou, apenas pede pro usuário aguardar.
 * status **400**: *Bad Request*. Ocorre quando o formato do CEP ou endereço enviado está incorreto ou incompleto. JSON informa o erro, o tipo de inconsistência, entre numeração predial e CEP por exemplo ... 
 * status **404**: *Not Found*. Indica ou que a requisição está correta, ou que o CEP (ou outra parte) não existe na base de dados.
+
+## Protocolo do ID inteligente
+... Para além da resposta imediata em REST, há também a resposta de longo prazo (horas a semanas) à solicitação do endereço, quando o `gid`  é negativo...
