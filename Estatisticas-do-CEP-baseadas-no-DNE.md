@@ -1,4 +1,8 @@
-## Perfil 1
+## Perfil 1 - Quantidade esperada por comprimento do CEP
+
+Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores... e assim por diante. Conforme analisamos a quantidade de CEPs existentes, ou quantidade de CEPs sob um prefixo de certo comprimento, teremos esse tipo de expectativa.
+
+Como o CEP é fundamentado em contadores seriais, e passados mais de 30 anos esses contadores já foram usados,temos a expectativa natural de observar valores próximos desse máximo teórico. Por ser hierárquico, todavia, essa expectativa nem sempre é satisfeita. Aqui os resultados que descrevem esse "perfil de quantidades": 
 
 ```SQL
 with t1 AS (
@@ -30,3 +34,30 @@ Em todas as linhas podemos supor *cep_tot*=1605136 e *cep5_tot*=28628. Na tabela
 
 O problema da hierarquia, associando logradouros ou regiões a intervalos numéricos (denominados "faixas de CEP"), é o baixo aproveitamento, acentuado a partir do 5 dígito. Nem todas as faixas conseguem fazer pleno uso da sua capacidade, gerando capacidade ociosa.
  
+## Perfil 2 - Tipos e sua distribuição
+
+## Perfil 3 - Municípios contemplados por CEP de logradouro
+
+Estatística de "sem CEP de logradouro", supondo um mínimo de 20 CEPs por município.
+
+```sql
+SELECT avg(n_ceps), min(n_ceps) , count(*) nn 
+FROM (
+  SELECT municipio, count(*) n_ceps
+  FROM (select distinct municipio, cep from cep_unificado) t
+  GROUP BY 1 ORDER BY 1
+) t2
+WHERE n_ceps<20; -- nn=3775
+```
+Contagem exata, pela tipologia.
+```sql
+select count(distinct municipio) from (
+  select u.municipio, t.tipo_cep, count(*)
+  from cep_tipologia t inner join cep_unificado u on u.cep=t.cep
+  where tipo_cep like 'LOGRADOURO%' group by 1,2 order by 1,2
+) tt; -- 1496
+select count(distinct municipio) from cep_unificado; -- 5297
+select 5297-1496;  --     3801
+```
+
+Ou seja, a contagem bate com a estatística, não há indício de equivoco na contagem. Podemos hoje afirmar que são ~3800 municípios sem "CEP por logradouro". 97% dos dados do DNE são dedicados a apenas 28% dos municípios. Em termos de cobertura territorial a cobertura do CEP é baixa. Ela é boa para a cobetura populacional, pois a população se concentra em ~20% dos municípios.
