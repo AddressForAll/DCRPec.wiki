@@ -35,6 +35,32 @@ Em todas as linhas podemos supor *cep_tot*=1605136 e *cep5_tot*=28628. Na tabela
 O problema da hierarquia, associando logradouros ou regiões a intervalos numéricos (denominados "faixas de CEP"), é o baixo aproveitamento, acentuado a partir do 5 dígito. Nem todas as faixas conseguem fazer pleno uso da sua capacidade, gerando capacidade ociosa.
  
 ## Perfil 2 - Tipos e sua distribuição
+```sql
+ WITH tot AS (
+         SELECT count(*) AS t
+           FROM cep_tipologia cep_tipologia_1
+        )
+ SELECT cep_tipologia.tipo_cep,
+    count(*) AS n,
+    round(100.0 * count(*)::numeric / tot.t::numeric, 1)::text || '%'::text AS percent
+   FROM cep_tipologia,
+    tot
+  GROUP BY cep_tipologia.tipo_cep, tot.t
+  ORDER BY cep_tipologia.tipo_cep;
+```
+Distribuição percentual conforme o total de 1605136 CEPs.
+
+tipo_cep             |    n    | percent 
+---------------------|---------|---------
+CAIXA_POSTAL                    |    2055 | 0.1%
+ GRANDE_USUARIO                  |   21761 | 1.4%
+ LOCALIDADE                      |    9726 | 0.6%
+ LOGRADOURO-ABRANGENCIA_NUMERICA |   91199 | 5.7%
+ LOGRADOURO-SECCIONADO_EXPLICITO |  117174 | 7.3%
+ LOGRADOURO-SIMPLES              | 1349724 | 84.1%
+ UNIDADE_OPERACIONAL             |   13497 | 0.8%
+
+Somando os 3 tipos de "CEP por LOGRADOURO", concluímos que **97,1%** da base DNE é dedicada a essa categoria. 
 
 ## Perfil 3 - Municípios contemplados por CEP de logradouro
 
