@@ -103,9 +103,9 @@ cep    | n_ruas | n_ends | ruas
  95906130 |      4 |     13 | {"RUA B","RUA C","RUA D","RUA GERMANO EGGERS"}
 ...
 
-## Parecer do Google sobre amostras
+## Parecer do IA sobre amostras
 
-Resumo de correção de CEPs: análise das inconsistências encontradas entre cadastros privados/mapas e os dados oficiais dos Correios para os CEPs consultados.
+Foi solicitado que a IA efetuação a correção de CEPs inconsistentes das seguintes amostras de divergência entre CNEFE e CEP vigente:
 
 cep    | n_ruas | n_ends | ruas
 ----------|--------|----|------ 
