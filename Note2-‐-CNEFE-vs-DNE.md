@@ -149,6 +149,8 @@ Divisão Correta das Vias Citadas:
 | Rua Benjamin Constant | Vitória | 95217-039 |
 | Ruas sem Denominação (1 e 2) | Vitória | Adotam a faixa `95217-xxx` do loteamento |
 
+Por que ocorreu essa confusão?
+
 * **Loteamentos novos ou informais:** Bancos de dados informais ou plataformas de GPS costumam "amarrar" ruas recém-asfaltadas, vielas ou ruas sem nome oficial ao CEP da via principal mais próxima (neste caso, a Marechal Rondon) para evitar deixar a localização vazia no mapa até que os Correios oficializem os códigos individuais.
 
 **Resumo dos Motivos dos Erros em Sistemas:**
