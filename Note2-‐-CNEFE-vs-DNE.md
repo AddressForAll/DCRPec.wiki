@@ -1,6 +1,8 @@
 A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela não-definitivos, mas já gerando análises confiáveis. 
 
 ## Contagem de variantes de nome de rua no CNEFE
+
+Obtivemos que, dos 145697 CEPs do CNEFE classificados sem ambiguidade como "CEP de LOGRADOURO", 114622 (78,7%) tem um dos valores de logradouro do CNEFE que batem com o valor do DNE, portanto nada mal; 31075 (21.3%) não casam com o nome fornecido pelo DNE vigente.
  
 ```sql
 CREATE TABLE note2_lista1 AS
