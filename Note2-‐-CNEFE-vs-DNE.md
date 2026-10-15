@@ -112,9 +112,9 @@ Divisão Correta das Vias Citadas:
 | Logradouro | Bairro | CEP Oficial | Região |
 | :--- | :--- | :--- | :--- |
 | **Rua Basílio da Gama** | República | 01046-020 | Centro |
-| **Rua das Taquaras** | Vila Santa Catarina | 04370-060 | Zona Sul |
-| **Rua Wilson Ribeiro Bonfim** | Vila Inglesa / Cidade Ademar | 04653-230 | Zona Sul |
-| **Viela Wilson Ribeiro Bonfim** | Vila Inglesa / Cidade Ademar | 04653-230 | Zona Sul |
+| Rua das Taquaras | Vila Santa Catarina | 04370-060 | Zona Sul |
+| Rua Wilson Ribeiro Bonfim | Vila Inglesa / Cidade Ademar | 04653-230 | Zona Sul |
+| Viela Wilson Ribeiro Bonfim | Vila Inglesa / Cidade Ademar | 04653-230 | Zona Sul |
 
 Por que ocorreu essa confusão?
 * **Erros de sistemas ou cadastros privados:** Alguns aplicativos de entrega ou bancos de dados desatualizados apresentam falhas de cruzamento de dados, vinculando incorretamente um CEP do Centro a endereços distantes na Zona Sul.
@@ -130,8 +130,8 @@ Divisão Correta das Vias Citadas:
 | Logradouro | Bairro | CEP Oficial |
 | :--- | :--- | :--- |
 | **Rua Natal** | Cantinho do Céu | 04849-511 |
-| **Rua Sabiá** | Cantinho do Céu | 04849-509 |
-| **Rua Bem-te-vi** | Cantinho do Céu | 04849-508 |
+| Rua Sabiá | Cantinho do Céu | 04849-509 |
+| Rua Bem-te-vi | Cantinho do Céu | 04849-508 |
 
 Por que ocorreu essa confusão?
 * **Geolocalização por proximidade:** Como essas ruas são travessas paralelas muito curtas e coladas uma na outra, muitas plataformas digitais privadas (de mapas, e-commerce ou cadastros antigos) acabam agrupando quadras inteiras sob um único CEP por aproximação.
@@ -146,8 +146,8 @@ Divisão Correta das Vias Citadas:
 | Logradouro | Bairro | CEP Oficial |
 | :--- | :--- | :--- |
 | **Rua Marechal Rondon** | Vitória | 95217-018 |
-| **Rua Benjamin Constant** | Vitória | 95217-039 |
-| **Ruas sem Denominação (1 e 2)** | Vitória | Adotam a faixa `95217-xxx` do loteamento |
+| Rua Benjamin Constant | Vitória | 95217-039 |
+| Ruas sem Denominação (1 e 2) | Vitória | Adotam a faixa `95217-xxx` do loteamento |
 
 * **Loteamentos novos ou informais:** Bancos de dados informais ou plataformas de GPS costumam "amarrar" ruas recém-asfaltadas, vielas ou ruas sem nome oficial ao CEP da via principal mais próxima (neste caso, a Marechal Rondon) para evitar deixar a localização vazia no mapa até que os Correios oficializem os códigos individuais.
 
