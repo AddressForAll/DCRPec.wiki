@@ -1,4 +1,4 @@
-## Perfil 1 - Quantidade esperada por comprimento do CEP
+## Perfil 1.1 - Quantidade esperada por comprimento do CEP
 
 Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores... e assim por diante. Conforme analisamos a quantidade de CEPs existentes, ou quantidade de CEPs sob um prefixo de certo comprimento, teremos esse tipo de expectativa.
 
@@ -34,7 +34,7 @@ Em todas as linhas podemos supor *cep_tot*=1605136 e *cep5_tot*=28628. Na tabela
 
 O problema da hierarquia, associando logradouros ou regiões a intervalos numéricos (denominados "faixas de CEP"), é o baixo aproveitamento, acentuado a partir do 5 dígito. Nem todas as faixas conseguem fazer pleno uso da sua capacidade, gerando capacidade ociosa.
  
-## Perfil 2 - Tipos e sua distribuição
+## Perfil 1.2 - Tipos e sua distribuição
 ```sql
  WITH tot AS (
          SELECT count(*) AS t
@@ -62,7 +62,7 @@ CAIXA_POSTAL                    |    2055 | 0.1%
 
 Somando os 3 tipos de "CEP por LOGRADOURO", concluímos que **97,1%** da base DNE é dedicada a essa categoria. 
 
-## Perfil 3 - Municípios contemplados por CEP de logradouro
+## Perfil 1.3 - Municípios contemplados por CEP de logradouro
 
 Estatística de "sem CEP de logradouro", supondo um mínimo de 20 CEPs por município.
 
