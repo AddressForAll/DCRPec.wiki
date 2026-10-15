@@ -27,11 +27,11 @@ ORDER BY 2 DESC,1;
 
 -- report1
 SELECT CASE WHEN n_ruas<20 THEN n_Ruas ELSE 20 END as n_ruas, 
-      count(*) n_casos, sum(n_ruas) as n_ruas, sum(n_ends) n_ends
+      count(*) n_casos, sum(n_ruas) as n_ruas_tot, sum(n_ends) n_ends_tot
 FROM note2_lista1 GROUP BY 1 ORDER BY 1;
 ```
 ```
- n_ruas | n_casos | n_ruas | n_ends  
+ n_ruas | n_casos | n_ruas_tot | n_ends_tot 
 --------+---------+--------+---------
       2 |   94544 | 189088 | 4807002
       3 |   23913 |  71739 | 1633019
@@ -53,6 +53,7 @@ FROM note2_lista1 GROUP BY 1 ORDER BY 1;
      19 |     147 |   2793 |   38789
      20 |    1837 |  91429 | 1041032
 ```
+A listagem abaixo nos permite entender melhor o que está sendo contabilizado, e fornece diversos casos para amostragem e análise.
 
 cep    | n_ruas | n_ends | ruas
 ----------|--------|----|------ 
