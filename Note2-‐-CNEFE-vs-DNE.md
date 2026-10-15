@@ -102,6 +102,13 @@ cep    | n_ruas | n_ends | ruas
 
 Resumo de correção de CEPs: análise das inconsistências encontradas entre cadastros privados/mapas e os dados oficiais dos Correios para os CEPs consultados.
 
+cep    | n_ruas | n_ends | ruas
+----------|--------|----|------ 
+ 01046020 |      4 |     76 | {"RUA BASILIO DA GAMA","RUA DAS TAQUARAS","RUA WILSON RIBEIRO BONFIM","VIELA WILSOM RIBEIRO BONFUM"}
+ 95217018 |      4 |     71 | {"RUA BENJAMIN CONSTANT","RUA MARECHAL RONDON","RUA SEM DENOMINACAO","RUA SEM DENOMINACAO 2"}
+ 04849511 |      3 |     48 | {"RUA BEM TE VI","RUA NATAL","RUA SABIA"}
+
+
 **1. São Paulo (SP) - Centro**
 
 * **CEP Consultado:** 01046-020
