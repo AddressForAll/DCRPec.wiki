@@ -103,9 +103,9 @@ cep    | n_ruas | n_ends | ruas
  95906130 |      4 |     13 | {"RUA B","RUA C","RUA D","RUA GERMANO EGGERS"}
 ...
 
-## Parecer do IA sobre amostras
+## Parecer da IA sobre amostras
 
-Foi solicitado que a IA efetuação a correção de CEPs inconsistentes das seguintes amostras de divergência entre CNEFE e CEP vigente:
+Foi solicitado que a IA (ChatGPT e Google) efetuasse a correção de CEPs inconsistentes das seguintes amostras de divergência entre CNEFE e CEP vigente:
 
 cep    | n_ruas | n_ends | ruas
 ----------|--------|----|------ 
