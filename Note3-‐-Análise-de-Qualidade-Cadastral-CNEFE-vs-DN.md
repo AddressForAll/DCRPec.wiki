@@ -1,12 +1,8 @@
+Este *notebook* apresenta o cruzamento entre os dados do CNEFE (IBGE) e o diretório oficial dos Correios (DNE) para mensurar o nível de ambiguidade, pluralidade e divergência nos nomes de logradouros associados a um mesmo CEP.
 
-## 1. Visão Geral da Análise
-Esta documentação apresenta o cruzamento entre os dados do CNEFE (IBGE) e o diretório oficial dos Correios (DNE) para mensurar o nível de ambiguidade, pluralidade e divergência nos nomes de logradouros associados a um mesmo CEP.
+**Foco da Análise:** Identificar CEPs com mais de uma variação de logradouro no cadastro do CNEFE e verificar se a versão **canônica** (oficial dos Correios) está presente no conjunto ou se o cadastro diverge totalmente.
 
-* **Foco da Análise:** Identificar CEPs com mais de uma variação de logradouro no cadastro do CNEFE e verificar se a versão **canônica** (oficial dos Correios) está presente no conjunto ou se o cadastro diverge totalmente.
-
----
-
-## 2. Metodologia e Consultas SQL
+## Metodologia e Consultas SQL
 O processamento foi executado em PostgreSQL utilizando extensões de normalização (`unaccent`, `pg_trgm`, `REGEXP_REPLACE`) para padronizar e comparar as strings, isolando a rua compatível com o DNE das variantes divergentes.
 
 ```sql
@@ -73,15 +69,34 @@ FROM public.note2_cnefe_dne_canonico
 GROUP BY 1 
 ORDER BY 1;
 
-
-
+-- Amostragem Aleatória (Bernoulli)
 SELECT cep, n_ruas, n_ends, logradouro_dne
 FROM public.note2_cnefe_dne_canonico TABLESAMPLE BERNOULLI(1)
 LIMIT 15;
-
 ```
 
-## 3. Relatório Volumétrico Agregado
+## Amostragem Aleatória
+Amostras obtidas da base consolidada para inspeção e auditoria:
+
+| CEP | n_ruas | n_ends | Logradouro DNE (Canônico) |
+| :---: | :---: | :---: | :--- |
+| `01323010` | 2 | 46 | Rua Monsenhor Passaláqua |
+| `02074020` | 2 | 82 | Rua Catarina Camacho |
+| `02280360` | 2 | 53 | Rua Arariraca |
+| `02433020` | 2 | 142 | Rua Helena do Sacramento |
+| `02679030` | 2 | 101 | Rua Aparecida de Minas |
+| `02724070` | 2 | 79 | Rua Elias da Costa |
+| `02837010` | 3 | 138 | Rua Manuel Algante |
+| `02871030` | 2 | 73 | Rua Campo Alegre de Minas |
+| `02878100` | 6 | 331 | Rua Itatiba do Sul |
+| `02913090` | 4 | 147 | Rua José Peres Campelo |
+| `03267140` | 2 | 13 | Rua Ilha de Paquetá |
+| `03348020` | 2 | 72 | Rua Amélio Koga |
+| `03471060` | 2 | 31 | Rua José Esteves |
+| `03637050` | 2 | 103 | Rua Santo Antero |
+| `03669040` | 2 | 175 | Avenida Antônio Diogo |
+
+## Relatório Volumétrico Agregado
 A tabela abaixo demonstra a distribuição dos CEPs conforme a quantidade de nomes de ruas distintos associados a eles, contabilizando o impacto em endereços e o cruzamento com a base canônica:
 
 | n_ruas | n_casos | n_ruas_tot | n_ends_tot | com_dne_presente | totalmente_fora_do_dne |
@@ -105,26 +120,3 @@ A tabela abaixo demonstra a distribuição dos CEPs conforme a quantidade de nom
 | **18** | 167 | 3.006 | 38.864 | 113 | 54 |
 | **19** | 147 | 2.793 | 38.789 | 95 | 52 |
 | **20+** | 1.837 | 91.429 | 1.041.032 | 1.004 | 833 |
-
----
-
-## 4. Amostragem Aleatória (Bernoulli)
-Amostras obtidas da base consolidada para inspeção e auditoria:
-
-| CEP | n_ruas | n_ends | Logradouro DNE (Canônico) |
-| :---: | :---: | :---: | :--- |
-| `01323010` | 2 | 46 | Rua Monsenhor Passaláqua |
-| `02074020` | 2 | 82 | Rua Catarina Camacho |
-| `02280360` | 2 | 53 | Rua Arariraca |
-| `02433020` | 2 | 142 | Rua Helena do Sacramento |
-| `02679030` | 2 | 101 | Rua Aparecida de Minas |
-| `02724070` | 2 | 79 | Rua Elias da Costa |
-| `02837010` | 3 | 138 | Rua Manuel Algante |
-| `02871030` | 2 | 73 | Rua Campo Alegre de Minas |
-| `02878100` | 6 | 331 | Rua Itatiba do Sul |
-| `02913090` | 4 | 147 | Rua José Peres Campelo |
-| `03267140` | 2 | 13 | Rua Ilha de Paquetá |
-| `03348020` | 2 | 72 | Rua Amélio Koga |
-| `03471060` | 2 | 31 | Rua José Esteves |
-| `03637050` | 2 | 103 | Rua Santo Antero |
-| `03669040` | 2 | 175 | Avenida Antônio Diogo |
