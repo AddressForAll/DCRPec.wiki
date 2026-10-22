@@ -184,7 +184,7 @@ A contagem de nulos (31075) representa **21\%** do total (114622+31075), conform
 
 Abaixo uma versão renderiza para listar uma pequena amostragem, ver `sample_final`:
 
-cep    | n_ends | n_ends_dne | n_ruas | logs         
+cep    | n_ends | n_ends_dne | n_ruas | Logradouros canônico e {variantes}         
 -------|--------|------------|--------|--------------------------------------------------------------
 02129040 |     51 |         49 |      2 | Praça Rio Brilhante {"TRAVESSA PADRE JOSE DA SILVA OLIVEIRA ROLIM"}
 02228030 |     61 |         57 |      2 | Rua Rafael D. Santoro {"VIELA SEM DENOMIACAO"}
