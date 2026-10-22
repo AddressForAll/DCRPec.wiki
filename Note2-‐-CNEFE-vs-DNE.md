@@ -342,4 +342,8 @@ De modo que todos eles entrariam numa nova contagem de `n_ends_dne`... A anális
 * demais nomes por [Levenshtein](https://www.postgresql.org/docs/current/fuzzystrmatch.html);
 * casos que ainda não passam nos anteriores: eliminar tipo e título, obrigando bater o nome restante.
 
+## Contagem de variantes-delta
 
+Nos pacotes de dados DNE mais novos (últimos 5 anos?) temos um conjunto conhecido como DNE-Delta. Mostram quais foram as mudanças a cada mês: a partir de uma certa data um CEP nasceu, mudou ou deixou de existir.  Nomes de rua que mudaram ou deixaram de existir, ficam registrados no DNE-Delta, de modo que podemos tratar esses nomes, "variantes delta", como variantes válidos, ainda praticados pelos usuários. 
+
+...
