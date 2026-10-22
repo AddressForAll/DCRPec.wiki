@@ -337,4 +337,9 @@ CEP|Nome canônico | Variantes praticados semelhantes
 97571020 | Rua Justiniano P. Chuy | RUA ADMINISTRADOR JUSTINIANO P CHUY
 ...
 
-De modo que todos eles entrariam numa nova contagem de `n_ends_dne`... 
+De modo que todos eles entrariam numa nova contagem de `n_ends_dne`... A análise de semelhança será feita da seguinte forma, quando for CEP por logradouro:
+* nomes curtos por [Metaphone-ptBR](https://github.com/AddressForAll/metaphone-ptbr) completo; 
+* demais nomes por [Levenshtein](https://www.postgresql.org/docs/current/fuzzystrmatch.html);
+* casos que ainda não passam nos anteriores: eliminar tipo e título, obrigando bater o nome restante.
+
+
