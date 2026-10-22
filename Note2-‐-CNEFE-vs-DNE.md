@@ -324,3 +324,17 @@ FROM note2_cnefe_dne_canonico; -- 145697 rows
 -----
 SELECT * FROM sample_final TABLESAMPLE BERNOULLI (1) ORDER BY 1;
 ```
+
+## Contagem de semelhantes
+
+Podemos forçar o nome DNE quando temos o mesmo CEP e alta semelhança entre o nome canônico e o nome variante praticado. Exemplos:
+
+CEP|Nome canônico | Variantes praticados semelhantes
+---|---------|-------------------
+02558060 | Rua Filipe Fragoso | {"RUA FELIPE FRAGOSO"}
+02812030 | Rua Daysi Bárbara da Silva | {"RUA DAISY BARBARA DA SILVA","RUA DAYSE BARBARA DA SILVA"}
+02812290 | Rua Cristal de Rocha | {"RUA CRISTAL","RUA CRISTAL DA ROCHA"}
+97571020 | Rua Justiniano P. Chuy | RUA ADMINISTRADOR JUSTINIANO P CHUY
+...
+
+De modo que todos eles entrariam numa nova contagem de `n_ends_dne`... 
