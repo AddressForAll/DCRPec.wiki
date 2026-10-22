@@ -224,8 +224,8 @@ FROM (
       count(*) n_casos, sum(n_ruas) as n_ruas_tot, sum(n_ends) n_ends_tot,
       sum(n_ends_dne) n_ends_dne_tot
   FROM note2_cnefe_dne_canonico
-  -- report3:
-  -- WHERE n_ends_dne IS NOT NULL
+  -- report3: WHERE n_ends_dne IS NOT NULL
+  -- report4: 
   GROUP BY 1
 ) t ORDER BY 1;
 ```
@@ -256,7 +256,7 @@ report2:
      19 |     147 |       2793 |      38789 |           7179 |          31610
  20 ou +|    1837 |      91429 |    1041032 |          77753 |         963279
 
-report3:
+report3: removendo os 21% sem nome batendo com o DNE.
  n_ruas | n_casos | n_ruas_tot | n_ends_tot | n_ends_dne_tot | n_ends_var_tot 
 --------+---------+------------+------------+----------------+----------------
       2 |   77269 |     154538 |    4220412 |        3295667 |         924745
@@ -278,8 +278,31 @@ report3:
      18 |     113 |       2034 |      28325 |           6876 |          21449
      19 |      95 |       1805 |      28322 |           7179 |          21143
  20 ou +|    1004 |      41450 |     549575 |          77753 |         471822
-```
 
+report4: apenas os 21% sem nome batendo com o DNE.
+ n_ruas | n_casos | n_ruas_tot | n_ends_tot | n_ends_dne_tot | n_ends_var_tot 
+--------+---------+------------+------------+----------------+----------------
+      2 |   17275 |      34550 |     586590 |                |               
+      3 |    5667 |      17001 |     248137 |                |               
+      4 |    2879 |      11516 |     142947 |                |               
+      5 |    1292 |       6460 |      82855 |                |               
+      6 |     831 |       4986 |      56835 |                |               
+      7 |     492 |       3444 |      42973 |                |               
+      8 |     366 |       2928 |      33199 |                |               
+      9 |     304 |       2736 |      33587 |                |               
+     10 |     246 |       2460 |      27985 |                |               
+     11 |     177 |       1947 |      22524 |                |               
+     12 |     149 |       1788 |      19626 |                |               
+     13 |     117 |       1521 |      16958 |                |               
+     14 |      99 |       1386 |      15608 |                |               
+     15 |      83 |       1245 |      12941 |                |               
+     16 |      89 |       1424 |      14237 |                |               
+     17 |      70 |       1190 |      11480 |                |               
+     18 |      54 |        972 |      10539 |                |               
+     19 |      52 |        988 |      10467 |                |               
+ 20 ou +|     833 |      49979 |     491457 |                |               
+```
+Fontes SQL:
 ```sql
 CREATE VIEW note2_cnefe_dne_canonico AS
  WITH base_ecd AS (
