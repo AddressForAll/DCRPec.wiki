@@ -178,35 +178,35 @@ A contagem de nulos (31075) representa **21\%** do total (114622+31075), conform
 
 Abaixo uma versão renderiza para listar uma pequena amostragem, ver `sample_final`:
 
-cep    | n_ends | n_ends_dne | n_ruas | logs                                                     | tem_dne_exato
-----------|--------|------------|--------|-------------------------------------------------------------------------------------------------------|---------------
-02129040 |     51 |         49 |      2 | Praça Rio Brilhante {"TRAVESSA PADRE JOSE DA SILVA OLIVEIRA ROLIM"}                                      | t
-02228030 |     61 |         57 |      2 | Rua Rafael D. Santoro {"VIELA SEM DENOMIACAO"}                                                           | t
-02359050 |     12 |          2 |      2 | Travessa Manuel Antônio Ferreira {"RUA ARTUR SIEVERS"}                                                   | t
-02558060 |     27 |          9 |      2 | Rua Filipe Fragoso {"RUA FELIPE FRAGOSO"}                                                                | t
-02566020 |    297 |        180 |      8 | Avenida João dos Santos Abreu {"RUA 2 CARAMUJO","TRAVESSA DAS FLORES","VIELA 31","VIELA 30","R...           | t
-02722010 |     37 |         20 |      2 | Rua Gastão Thomaz de Almeida {"RUA ESTELA BORGES MORATO"}                                                | t
-02812030 |     45 |          0 |      2 | Rua Daysi Bárbara da Silva {"RUA DAISY BARBARA DA SILVA","RUA DAYSE BARBARA DA SILVA"}                   | f
-02812290 |     69 |         65 |      3 | Rua Cristal de Rocha {"RUA CRISTAL","RUA CRISTAL DA ROCHA"}                                              | t
-02846080 |    152 |         11 |      5 | Rua Lino Teixeira Cabral {"VIELA 1","VIELA 2","RUA VIRAJUBA","RUA ALFREDO RUIZ"}                         | t
-02846140 |    189 |         81 |      7 | Rua Pérsio de Souza Queiroz Filho {"VIELA 6 TRAV","VIELA TRAVESSA DA PERSIO DE SOUZA FILHO V30","R...       | t
-02863130 |     33 |         31 |      2 | Rua Antônio Feliciano de Castilho {"VIELA C"}                                                            | t
-02879190 |     28 |         27 |      2 | Rua Elias Galvão {"ESCADAO SEM DENOMINACAO"}                                                             | t
+cep    | n_ends | n_ends_dne | n_ruas | logs         
+-------|--------|------------|--------|--------------------------------------------------------------
+02129040 |     51 |         49 |      2 | Praça Rio Brilhante {"TRAVESSA PADRE JOSE DA SILVA OLIVEIRA ROLIM"}
+02228030 |     61 |         57 |      2 | Rua Rafael D. Santoro {"VIELA SEM DENOMIACAO"}
+02359050 |     12 |          2 |      2 | Travessa Manuel Antônio Ferreira {"RUA ARTUR SIEVERS"}
+02558060 |     27 |          9 |      2 | Rua Filipe Fragoso {"RUA FELIPE FRAGOSO"}
+02566020 |    297 |        180 |      8 | Avenida João dos Santos Abreu {"RUA 2 CARAMUJO","TRAVESSA DAS FLORES","VIELA 31","VIELA 30","R...
+02722010 |     37 |         20 |      2 | Rua Gastão Thomaz de Almeida {"RUA ESTELA BORGES MORATO"}
+02812030 |     45 |          0 |      2 | Rua Daysi Bárbara da Silva {"RUA DAISY BARBARA DA SILVA","RUA DAYSE BARBARA DA SILVA"}
+02812290 |     69 |         65 |      3 | Rua Cristal de Rocha {"RUA CRISTAL","RUA CRISTAL DA ROCHA"}
+02846080 |    152 |         11 |      5 | Rua Lino Teixeira Cabral {"VIELA 1","VIELA 2","RUA VIRAJUBA","RUA ALFREDO RUIZ"}
+02846140 |    189 |         81 |      7 | Rua Pérsio de Souza Queiroz Filho {"VIELA 6 TRAV","VIELA TRAVESSA DA PERSIO DE SOUZA FILHO V30","R...
+02863130 |     33 |         31 |      2 | Rua Antônio Feliciano de Castilho {"VIELA C"}
+02879190 |     28 |         27 |      2 | Rua Elias Galvão {"ESCADAO SEM DENOMINACAO"}
 ...|...|        ... |    ... | ...
-96400120 |     97 |         93 |      2 | Avenida Barão do Triunfo {"RUA ANELISE ABBOTT BARCELOS"}                                                 | t
-97313004 |     49 |         42 |      2 | Travessa Sodré {"RUA URUGUAIANA"}                                                                        | t
-97504846 |     48 |          0 |      3 | Quadra Quinze {"RUA D SETOR 05000102","RUA E SETOR 05000102","RUA K"}                                    | f
-97571020 |     15 |          0 |      3 | Rua Justiniano P. Chuy {"RUA ADMINISTRADOR JUSTINIANO P CHUY","RODOVIA BR 293","ESTRADA...                  | f
-97571030 |      5 |          0 |      3 | Rua Federico Dias Tabernier {"RODOVIA BR 293","RUA ADMINISTRADOR FREDERICO DIAS TABERNIER","...             | f
-97576360 |    164 |        163 |      2 | Rua Rivarol dos Santos Padilha {"TRAVESSA RONDA ALTA"}                                                   | t
-97578590 |     52 |         42 |      3 | Rua Floriano da Luz {"RUA JOAO F DA LUZ","ESTRADA PORTEIRINHA"}                                          | t
-97716336 |     38 |         31 |      3 | Rua Antonio José de Moura {"RUA ANGELO DAMIAN","RUA ALVARO BRASIL PEREIRA"}                              | t
-97716342 |     40 |         25 |      2 | Rua João Brandão {"RUA ANTONIO ANDRADES"}                                                                | t
-98803210 |    123 |        119 |      2 | Rua Rudolfo Rogowski {"RUA RODOLFO ROGOWSKI"}                                                            | t
-99025080 |     77 |         24 |      2 | Rua Castanho da Rocha {"RUA CASTANHA DA ROCHA"}                                                          | t
-99036050 |    205 |        114 |      3 | Avenida Miguelzinho Lima {"RUA MIGUELZINHO LIMA","RUA OSCAR VIEIRA"}                                     | t
-99064100 |     44 |         21 |      2 | Rua Doutor Celso Ribeiro {"RUA DOUTOR GELSO RIBEIRO"}                                                    | t
-99072640 |     49 |          0 |      3 | Rua Senador Lúcio Bitencourt {"RUA LUCIO BITENCOURT","RUA SAO TIAGO","TRAVESSA LUCIO BITENCOU...            | f
+96400120 |     97 |         93 |      2 | Avenida Barão do Triunfo {"RUA ANELISE ABBOTT BARCELOS"}
+97313004 |     49 |         42 |      2 | Travessa Sodré {"RUA URUGUAIANA"}
+97504846 |     48 |          0 |      3 | Quadra Quinze {"RUA D SETOR 05000102","RUA E SETOR 05000102","RUA K"}
+97571020 |     15 |          0 |      3 | Rua Justiniano P. Chuy {"RUA ADMINISTRADOR JUSTINIANO P CHUY","RODOVIA BR 293","ESTRADA...
+97571030 |      5 |          0 |      3 | Rua Federico Dias Tabernier {"RODOVIA BR 293","RUA ADMINISTRADOR FREDERICO DIAS TABERNIER","...
+97576360 |    164 |        163 |      2 | Rua Rivarol dos Santos Padilha {"TRAVESSA RONDA ALTA"}
+97578590 |     52 |         42 |      3 | Rua Floriano da Luz {"RUA JOAO F DA LUZ","ESTRADA PORTEIRINHA"}
+97716336 |     38 |         31 |      3 | Rua Antonio José de Moura {"RUA ANGELO DAMIAN","RUA ALVARO BRASIL PEREIRA"}
+97716342 |     40 |         25 |      2 | Rua João Brandão {"RUA ANTONIO ANDRADES"}
+98803210 |    123 |        119 |      2 | Rua Rudolfo Rogowski {"RUA RODOLFO ROGOWSKI"}
+99025080 |     77 |         24 |      2 | Rua Castanho da Rocha {"RUA CASTANHA DA ROCHA"}
+99036050 |    205 |        114 |      3 | Avenida Miguelzinho Lima {"RUA MIGUELZINHO LIMA","RUA OSCAR VIEIRA"}
+99064100 |     44 |         21 |      2 | Rua Doutor Celso Ribeiro {"RUA DOUTOR GELSO RIBEIRO"}
+99072640 |     49 |          0 |      3 | Rua Senador Lúcio Bitencourt {"RUA LUCIO BITENCOURT","RUA SAO TIAGO","TRAVESSA LUCIO BITENCOU...
 
 Uma vez compreendidas as contagens, podemos listar as sumarizações:
 
@@ -305,9 +305,13 @@ CREATE VIEW note2_cnefe_dne_canonico AS
   GROUP BY ar.cep
  HAVING count(DISTINCT ar.logrfull) > 1;
 -----
+SELECT * FROM note2_cnefe_dne_canonico where n_ends_dne is not null and not(tem_dne_exato); -- VAZIO
+ -- o vazio prova que o flag tem_dne_exato é redundante com COALESCE(n_ends_dne,0)=0.
+-----
 CREATE TABLE sample_final AS
 SELECT
-   cep, n_ends, n_ends_dne, n_Ruas,
+   cep, n_ends, COALESCE(n_ends_dne,0) AS n_ends_dne,
+   n_Ruas,
    CASE WHEN length(logradouro_dne)>37 
      THEN substring(logradouro_dne,1,36)||'...' 
      ELSE logradouro_dne 
