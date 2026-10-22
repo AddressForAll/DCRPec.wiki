@@ -344,6 +344,8 @@ De modo que todos eles entrariam numa nova contagem de `n_ends_dne`... A anális
 
 ## Contagem de variantes-delta
 
-Nos pacotes de dados DNE mais novos (últimos 5 anos?) temos um conjunto conhecido como DNE-Delta. Mostram quais foram as mudanças a cada mês: a partir de uma certa data um CEP nasceu, mudou ou deixou de existir.  Nomes de rua que mudaram ou deixaram de existir, ficam registrados no DNE-Delta, de modo que podemos tratar esses nomes, "variantes delta", como variantes válidos, ainda praticados pelos usuários. 
+Nos pacotes de dados DNE mais novos (últimos 5 anos?) temos um conjunto conhecido como DNE-Delta. Mostram quais foram as mudanças a cada mês: a partir de uma certa data um CEP nasceu, mudou ou deixou de existir.  Nomes de rua que mudaram ou deixaram de existir, ficam registrados no DNE-Delta, de modo que podemos tratar esses nomes, "variantes delta", como variantes válidos, ainda praticados pelos usuários.
+
+Como de fato, o CNEFE pode ter uma defasagem de 5 ou mais anos com relação ao DNE, de modo que dentro de um certo período seria até obrigatório usar o nome antigo como canônico.  
 
 ...
