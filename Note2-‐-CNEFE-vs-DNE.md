@@ -4,7 +4,7 @@ A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela n�
 
 Obtivemos que, dos 145697 CEPs do CNEFE classificados sem ambiguidade como "CEP de LOGRADOURO", 114622 (78,7%) tem um dos valores de logradouro do CNEFE que batem com o valor do DNE, portanto nada mal; 31075 (21.3%) não casam com o nome fornecido pelo DNE vigente.
 
-A *query* abaixo nos permite analisar o perfil desses 21% do CNEFE (com dados de 2020 a 2022) que não batem com o DNE vigente (de 2026).
+A *query* abaixo nos permite analisar o perfil desses 21\% do CNEFE (com dados de 2020 a 2022) que não batem com o DNE vigente (de 2026).
  
 ```sql
 CREATE TABLE note2_lista1 AS
@@ -167,3 +167,153 @@ Por que ocorreu essa confusão?
 **Resumo dos Motivos dos Erros em Sistemas:**
 1. **Geolocalização por aproximação:** Plataformas privadas agrupam travessas ou ruas paralelas muito próximas sob o CEP da via principal.
 2. **Defasagem de Dados:** Bairros com novos loteamentos ou ruas sem nome oficial costumam ser vinculados temporariamente a uma rua vizinha até que os Correios oficializem os códigos individuais.
+
+## Contagem controlada
+No final da seção temos o fonte SQL da VIEW `note2_cnefe_dne_canonico`. Nela incluímos `logradouro_dne`, o nome de logradouro canônico do DNE, e a contagem  `n_ends_dne`, a contagem de endereços com nome de logradouro que bate com o DNE, que eventualmente pode ser nula.
+```sql
+SELECT count(distinct cep) n_ceps FROM note2_cnefe_dne_canonico WHERE n_ends_dne is null; -- 31075
+SELECT count(distinct cep) n_ceps FROM note2_cnefe_dne_canonico WHERE n_ends_dne is not null; -- 114622
+```
+A contagem de nulos (31075) representa **21\%** do total (114622+31075), conforme havíamos estimado na primeira seção desse Notebook.
+
+Abaixo uma versão renderiza para listar uma pequena amostragem, ver `sample_final`:
+
+cep    | n_ends | n_ends_dne | n_ruas | logs                                                     | tem_dne_exato
+----------|--------|------------|--------|-------------------------------------------------------------------------------------------------------|---------------
+02129040 |     51 |         49 |      2 | Praça Rio Brilhante {"TRAVESSA PADRE JOSE DA SILVA OLIVEIRA ROLIM"}                                      | t
+02228030 |     61 |         57 |      2 | Rua Rafael D. Santoro {"VIELA SEM DENOMIACAO"}                                                           | t
+02359050 |     12 |          2 |      2 | Travessa Manuel Antônio Ferreira {"RUA ARTUR SIEVERS"}                                                   | t
+02558060 |     27 |          9 |      2 | Rua Filipe Fragoso {"RUA FELIPE FRAGOSO"}                                                                | t
+02566020 |    297 |        180 |      8 | Avenida João dos Santos Abreu {"RUA 2 CARAMUJO","TRAVESSA DAS FLORES","VIELA 31","VIELA 30","R...           | t
+02722010 |     37 |         20 |      2 | Rua Gastão Thomaz de Almeida {"RUA ESTELA BORGES MORATO"}                                                | t
+02812030 |     45 |          0 |      2 | Rua Daysi Bárbara da Silva {"RUA DAISY BARBARA DA SILVA","RUA DAYSE BARBARA DA SILVA"}                   | f
+02812290 |     69 |         65 |      3 | Rua Cristal de Rocha {"RUA CRISTAL","RUA CRISTAL DA ROCHA"}                                              | t
+02846080 |    152 |         11 |      5 | Rua Lino Teixeira Cabral {"VIELA 1","VIELA 2","RUA VIRAJUBA","RUA ALFREDO RUIZ"}                         | t
+02846140 |    189 |         81 |      7 | Rua Pérsio de Souza Queiroz Filho {"VIELA 6 TRAV","VIELA TRAVESSA DA PERSIO DE SOUZA FILHO V30","R...       | t
+02863130 |     33 |         31 |      2 | Rua Antônio Feliciano de Castilho {"VIELA C"}                                                            | t
+02879190 |     28 |         27 |      2 | Rua Elias Galvão {"ESCADAO SEM DENOMINACAO"}                                                             | t
+...|...|        ... |    ... | ...
+96400120 |     97 |         93 |      2 | Avenida Barão do Triunfo {"RUA ANELISE ABBOTT BARCELOS"}                                                 | t
+97313004 |     49 |         42 |      2 | Travessa Sodré {"RUA URUGUAIANA"}                                                                        | t
+97504846 |     48 |          0 |      3 | Quadra Quinze {"RUA D SETOR 05000102","RUA E SETOR 05000102","RUA K"}                                    | f
+97571020 |     15 |          0 |      3 | Rua Justiniano P. Chuy {"RUA ADMINISTRADOR JUSTINIANO P CHUY","RODOVIA BR 293","ESTRADA...                  | f
+97571030 |      5 |          0 |      3 | Rua Federico Dias Tabernier {"RODOVIA BR 293","RUA ADMINISTRADOR FREDERICO DIAS TABERNIER","...             | f
+97576360 |    164 |        163 |      2 | Rua Rivarol dos Santos Padilha {"TRAVESSA RONDA ALTA"}                                                   | t
+97578590 |     52 |         42 |      3 | Rua Floriano da Luz {"RUA JOAO F DA LUZ","ESTRADA PORTEIRINHA"}                                          | t
+97716336 |     38 |         31 |      3 | Rua Antonio José de Moura {"RUA ANGELO DAMIAN","RUA ALVARO BRASIL PEREIRA"}                              | t
+97716342 |     40 |         25 |      2 | Rua João Brandão {"RUA ANTONIO ANDRADES"}                                                                | t
+98803210 |    123 |        119 |      2 | Rua Rudolfo Rogowski {"RUA RODOLFO ROGOWSKI"}                                                            | t
+99025080 |     77 |         24 |      2 | Rua Castanho da Rocha {"RUA CASTANHA DA ROCHA"}                                                          | t
+99036050 |    205 |        114 |      3 | Avenida Miguelzinho Lima {"RUA MIGUELZINHO LIMA","RUA OSCAR VIEIRA"}                                     | t
+99064100 |     44 |         21 |      2 | Rua Doutor Celso Ribeiro {"RUA DOUTOR GELSO RIBEIRO"}                                                    | t
+99072640 |     49 |          0 |      3 | Rua Senador Lúcio Bitencourt {"RUA LUCIO BITENCOURT","RUA SAO TIAGO","TRAVESSA LUCIO BITENCOU...            | f
+
+Uma vez compreendidas as contagens, podemos listar as sumarizações:
+
+```sql
+-- report2:
+SELECT *, n_ends_tot-n_ends_dne_tot AS n_ends_var_tot
+FROM (
+  SELECT CASE WHEN n_ruas<20 THEN n_Ruas ELSE 20 END as n_ruas, 
+      count(*) n_casos, sum(n_ruas) as n_ruas_tot, sum(n_ends) n_ends_tot,
+      sum(n_ends_dne) n_ends_dne_tot
+  FROM note2_cnefe_dne_canonico
+  -- report3:
+  -- WHERE n_ends_dne IS NOT NULL
+  GROUP BY 1
+) t ORDER BY 1;
+```
+
+Abaixo, conforme esperado, as colunas <`n_ruas | n_casos | n_ruas_tot | n_ends_tot`> retornam exatamente os mesmos valores que *report1*. A contagem `n_ends_dne_tot` indica o total de endereços com nome de rua que bate com DNE, e `n_ends_var_tot` o seu complemento, que não batem com o DNE.
+
+```
+report2:
+ n_ruas | n_casos | n_ruas_tot | n_ends_tot | n_ends_dne_tot | n_ends_var_tot 
+--------+---------+------------+------------+----------------+----------------
+      2 |   94544 |     189088 |    4807002 |        3295667 |        1511335
+      3 |   23913 |      71739 |    1633019 |         956237 |         676782
+      4 |    9909 |      39636 |     815090 |         424340 |         390750
+      5 |    4777 |      23885 |     469940 |         219282 |         250658
+      6 |    2864 |      17184 |     309223 |         136996 |         172227
+      7 |    1852 |      12964 |     237505 |          99209 |         138296
+      8 |    1321 |      10568 |     176770 |          67971 |         108799
+      9 |    1008 |       9072 |     155139 |          50619 |         104520
+     10 |     813 |       8130 |     129190 |          41401 |          87789
+     11 |     611 |       6721 |     106148 |          30665 |          75483
+     12 |     469 |       5628 |      83849 |          22312 |          61537
+     13 |     417 |       5421 |      83338 |          23234 |          60104
+     14 |     327 |       4578 |      69710 |          16763 |          52947
+     15 |     259 |       3885 |      57806 |          14540 |          43266
+     16 |     262 |       4192 |      62941 |          15426 |          47515
+     17 |     200 |       3400 |      45025 |           9665 |          35360
+     18 |     167 |       3006 |      38864 |           6876 |          31988
+     19 |     147 |       2793 |      38789 |           7179 |          31610
+     20 |    1837 |      91429 |    1041032 |          77753 |         963279
+
+report3:
+ n_ruas | n_casos | n_ruas_tot | n_ends_tot | n_ends_dne_tot | n_ends_var_tot 
+--------+---------+------------+------------+----------------+----------------
+      2 |   77269 |     154538 |    4220412 |        3295667 |         924745
+      3 |   18246 |      54738 |    1384882 |         956237 |         428645
+      4 |    7030 |      28120 |     672143 |         424340 |         247803
+      5 |    3485 |      17425 |     387085 |         219282 |         167803
+      6 |    2033 |      12198 |     252388 |         136996 |         115392
+      7 |    1360 |       9520 |     194532 |          99209 |          95323
+      8 |     955 |       7640 |     143571 |          67971 |          75600
+      9 |     704 |       6336 |     121552 |          50619 |          70933
+     10 |     567 |       5670 |     101205 |          41401 |          59804
+     11 |     434 |       4774 |      83624 |          30665 |          52959
+     12 |     320 |       3840 |      64223 |          22312 |          41911
+     13 |     300 |       3900 |      66380 |          23234 |          43146
+     14 |     228 |       3192 |      54102 |          16763 |          37339
+     15 |     176 |       2640 |      44865 |          14540 |          30325
+     16 |     173 |       2768 |      48704 |          15426 |          33278
+     17 |     130 |       2210 |      33545 |           9665 |          23880
+     18 |     113 |       2034 |      28325 |           6876 |          21449
+     19 |      95 |       1805 |      28322 |           7179 |          21143
+     20 |    1004 |      41450 |     549575 |          77753 |         471822
+```
+
+
+
+
+```sql
+CREATE VIEW note2_cnefe_dne_canonico AS
+ WITH base_ecd AS (
+         SELECT enderecos_completos_distintos.cep,
+            concat_ws(' ', enderecos_completos_distintos.nom_tipo_seglogr, enderecos_completos_distintos.nom_titulo_seglogr, enderecos_completos_distintos.nom_seglogr) AS logrfull
+           FROM cnefe2022.enderecos_completos_distintos
+          WHERE enderecos_completos_distintos.cep !~~ '%000'
+        ), agregado_ruas AS (
+         SELECT base_ecd.cep,
+            base_ecd.logrfull,
+            count(*) AS freq_rua
+           FROM base_ecd
+          GROUP BY base_ecd.cep, base_ecd.logrfull
+        )
+ SELECT ar.cep,
+    count(DISTINCT ar.logrfull) AS n_ruas,
+    sum(ar.freq_rua) AS n_ends,
+    sum(ar.freq_rua) FILTER (WHERE regexp_replace(unaccent(upper(ar.logrfull)), '[^A-Z0-9 ]', '', 'g') = regexp_replace(unaccent(upper(COALESCE(cpu.logradouro, ''::text))), '[^A-Z0-9 ]', '', 'g')) AS n_ends_dne,
+    max(cpu.logradouro::text) AS logradouro_dne,
+    array_agg(ar.logrfull ORDER BY ar.freq_rua DESC) FILTER (WHERE regexp_replace(unaccent(upper(ar.logrfull)), '[^A-Z0-9 ]', '', 'g') <> regexp_replace(unaccent(upper(COALESCE(cpu.logradouro, ''::text))), '[^A-Z0-9 ]', '', 'g')) AS log_cnefe_divergentes_dne,
+    bool_or(regexp_replace(unaccent(upper(ar.logrfull)), '[^A-Z0-9 ]', '', 'g') = regexp_replace(unaccent(upper(COALESCE(cpu.logradouro, ''::text))), '[^A-Z0-9 ]', '', 'g')) AS tem_dne_exato
+   FROM agregado_ruas ar
+     LEFT JOIN cep_tipologia ct ON ct.cep::text = ar.cep
+     LEFT JOIN cep_unificado cpu ON cpu.cep::text = ar.cep
+  WHERE ct.tipo_cep ~~ 'LOGRADOURO%'
+  GROUP BY ar.cep
+ HAVING count(DISTINCT ar.logrfull) > 1;
+-----
+CREATE TABLE sample_final AS
+SELECT
+   cep, n_ends, n_ends_dne, n_Ruas,
+   CASE WHEN length(logradouro_dne)>37 
+     THEN substring(logradouro_dne,1,36)||'...' 
+     ELSE logradouro_dne 
+   END || ' '||substring(log_cnefe_divergentes_dne::text,1,64)||'...' AS logs,
+   tem_dne_exato
+FROM note2_cnefe_dne_canonico; -- 145697 rows
+-----
+SELECT * FROM sample_final TABLESAMPLE BERNOULLI (1) ORDER BY 1;
+```
