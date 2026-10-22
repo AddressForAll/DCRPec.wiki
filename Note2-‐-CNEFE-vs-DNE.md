@@ -2,58 +2,11 @@ A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela n�
 
 ## Contagem de variantes de nome de rua no CNEFE
 
-Obtivemos que, dos 145697 CEPs do CNEFE classificados sem ambiguidade como "CEP de LOGRADOURO", 114622 (78,7%) tem um dos valores de logradouro do CNEFE que batem com o valor do DNE, portanto nada mal; 31075 (21.3%) não casam com o nome fornecido pelo DNE vigente.
+Obtivemos que, dos 145697 CEPs do CNEFE classificados sem ambiguidade como "CEP de LOGRADOURO", 114622 (78,7%) tem um dos valores de logradouro do CNEFE que batem com o valor do DNE, portanto nada mal; e outros 31075 (21.3%) não casam com o nome fornecido pelo DNE vigente.
 
-A *query* abaixo nos permite analisar o perfil desses 21\% do CNEFE (com dados de 2020 a 2022) que não batem com o DNE vigente (de 2026).
- 
-```sql
-CREATE TABLE note2_lista1 AS
-SELECT cep, n_ruas, n_ends, CASE WHEN n_ruas > 3 THEN '{... muitas! ...}' ELSE ruas::text END as ruas
-FROM (
- SELECT ecd.cep, COUNT(DISTINCT ecd.logrfull) as n_ruas, count(*) AS n_ends,
-        ARRAY_AGG(DISTINCT ecd.logrfull) as ruas
- FROM  (
-   SELECT *, CONCAT_WS(' ', nom_tipo_seglogr, nom_titulo_seglogr, nom_seglogr) as logrfull
-   FROM cnefe2022.enderecos_completos_distintos
- ) ecd
- LEFT JOIN public.cep_tipologia ct ON ct.cep = ecd.cep
- WHERE True
-   AND ecd.cep NOT LIKE '%000'
-   AND ct.tipo_cep LIKE 'LOGRADOURO%'
- GROUP BY ecd.cep
- HAVING COUNT(DISTINCT ecd.logrfull) > 1
-) t    -- 145697 rows
-ORDER BY 2 DESC,1; 
+A construção da tabela `note2_lista1` e da consulta `report1` são apresentadas no final da seção.
 
--- report1
-SELECT CASE WHEN n_ruas<20 THEN n_Ruas ELSE 20 END as n_ruas, 
-      count(*) n_casos, sum(n_ruas) as n_ruas_tot, sum(n_ends) n_ends_tot
-FROM note2_lista1 GROUP BY 1 ORDER BY 1;
-```
-```
- n_ruas | n_casos | n_ruas_tot | n_ends_tot 
---------+---------+--------+---------
-      2 |   94544 | 189088 | 4807002
-      3 |   23913 |  71739 | 1633019
-      4 |    9909 |  39636 |  815090
-      5 |    4777 |  23885 |  469940
-      6 |    2864 |  17184 |  309223
-      7 |    1852 |  12964 |  237505
-      8 |    1321 |  10568 |  176770
-      9 |    1008 |   9072 |  155139
-     10 |     813 |   8130 |  129190
-     11 |     611 |   6721 |  106148
-     12 |     469 |   5628 |   83849
-     13 |     417 |   5421 |   83338
-     14 |     327 |   4578 |   69710
-     15 |     259 |   3885 |   57806
-     16 |     262 |   4192 |   62941
-     17 |     200 |   3400 |   45025
-     18 |     167 |   3006 |   38864
-     19 |     147 |   2793 |   38789
-     20 |    1837 |  91429 | 1041032
-```
-A listagem abaixo nos permite entender melhor o que está sendo contabilizado, e fornece diversos casos para amostragem e análise.
+A listagem abaixo (amostragem de `note2_lista1`) nos permite entender melhor o que será contabilizado em *report1*, e fornece diversos casos para amostragem e análise.  Também nos permite analisar o perfil dos **21\%** do CNEFE (com dados de 2020 a 2022) que não batem com o DNE vigente (de 2026).
 
 cep    | n_ruas | n_ends | ruas
 ----------|--------|----|------ 
@@ -102,6 +55,58 @@ cep    | n_ruas | n_ends | ruas
  95902620 |      4 |     53 | {"RUA HENRIQUE ECKHARDT","RUA SEM DENOMINACAO 10","RUA SEM DENOMINACAO J","RUA SERGIO LOPES CRAIDE"}
  95906130 |      4 |     13 | {"RUA B","RUA C","RUA D","RUA GERMANO EGGERS"}
 ...
+
+Abaixo o perfil por `n_ruas`, com a contagem de casos (linhas) e sumarização das colunas `n_ruas` e `n_ends`: 
+
+```
+report1:
+ n_ruas | n_casos | n_ruas_tot | n_ends_tot 
+--------+---------+--------+---------
+      2 |   94544 | 189088 | 4807002
+      3 |   23913 |  71739 | 1633019
+      4 |    9909 |  39636 |  815090
+      5 |    4777 |  23885 |  469940
+      6 |    2864 |  17184 |  309223
+      7 |    1852 |  12964 |  237505
+      8 |    1321 |  10568 |  176770
+      9 |    1008 |   9072 |  155139
+     10 |     813 |   8130 |  129190
+     11 |     611 |   6721 |  106148
+     12 |     469 |   5628 |   83849
+     13 |     417 |   5421 |   83338
+     14 |     327 |   4578 |   69710
+     15 |     259 |   3885 |   57806
+     16 |     262 |   4192 |   62941
+     17 |     200 |   3400 |   45025
+     18 |     167 |   3006 |   38864
+     19 |     147 |   2793 |   38789
+     20 |    1837 |  91429 | 1041032
+```
+Fontes SQL:
+```sql
+CREATE TABLE note2_lista1 AS
+SELECT cep, n_ruas, n_ends, CASE WHEN n_ruas > 3 THEN '{... muitas! ...}' ELSE ruas::text END as ruas
+FROM (
+ SELECT ecd.cep, COUNT(DISTINCT ecd.logrfull) as n_ruas, count(*) AS n_ends,
+        ARRAY_AGG(DISTINCT ecd.logrfull) as ruas
+ FROM  (
+   SELECT *, CONCAT_WS(' ', nom_tipo_seglogr, nom_titulo_seglogr, nom_seglogr) as logrfull
+   FROM cnefe2022.enderecos_completos_distintos
+ ) ecd
+ LEFT JOIN public.cep_tipologia ct ON ct.cep = ecd.cep
+ WHERE True
+   AND ecd.cep NOT LIKE '%000'
+   AND ct.tipo_cep LIKE 'LOGRADOURO%'
+ GROUP BY ecd.cep
+ HAVING COUNT(DISTINCT ecd.logrfull) > 1
+) t    -- 145697 rows
+ORDER BY 2 DESC,1; 
+
+-- report1
+SELECT CASE WHEN n_ruas<20 THEN n_Ruas ELSE 20 END as n_ruas, 
+      count(*) n_casos, sum(n_ruas) as n_ruas_tot, sum(n_ends) n_ends_tot
+FROM note2_lista1 GROUP BY 1 ORDER BY 1;
+```
 
 ## Parecer da IA sobre amostras
 
@@ -169,10 +174,11 @@ Por que ocorreu essa confusão?
 2. **Defasagem de Dados:** Bairros com novos loteamentos ou ruas sem nome oficial costumam ser vinculados temporariamente a uma rua vizinha até que os Correios oficializem os códigos individuais.
 
 ## Contagem controlada
-No final da seção temos o fonte SQL da VIEW `note2_cnefe_dne_canonico`. Nela incluímos `logradouro_dne`, o nome de logradouro canônico do DNE, e a contagem  `n_ends_dne`, a contagem de endereços com nome de logradouro que bate com o DNE, que eventualmente pode ser nula.
+
+No final da seção temos o fonte SQL da VIEW `note2_cnefe_dne_canonico`. Nela incluímos `logradouro_dne`, o nome de logradouro canônico do DNE, e a contagem  `n_ends_dne` de endereços com nome de logradouro que bate com o DNE, que eventualmente pode ser nula.
 ```sql
-SELECT count(distinct cep) n_ceps FROM note2_cnefe_dne_canonico WHERE n_ends_dne is null; -- 31075
-SELECT count(distinct cep) n_ceps FROM note2_cnefe_dne_canonico WHERE n_ends_dne is not null; -- 114622
+SELECT count(distinct cep) n_ceps FROM note2_cnefe_dne_canonico WHERE n_ends_dne IS NULL; -- 31075
+SELECT count(distinct cep) n_ceps FROM note2_cnefe_dne_canonico WHERE n_ends_dne IS NOT NULL; -- 114622
 ```
 A contagem de nulos (31075) representa **21\%** do total (114622+31075), conforme havíamos estimado na primeira seção desse Notebook.
 
@@ -273,9 +279,6 @@ report3:
      19 |      95 |       1805 |      28322 |           7179 |          21143
      20 |    1004 |      41450 |     549575 |          77753 |         471822
 ```
-
-
-
 
 ```sql
 CREATE VIEW note2_cnefe_dne_canonico AS
