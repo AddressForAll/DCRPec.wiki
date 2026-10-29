@@ -184,6 +184,8 @@ A contagem de nulos (31075) representa **21\%** do total (114622+31075), conform
 
 Abaixo uma versão renderiza para listar uma pequena amostragem, ver `sample_final`:
 
+A cada linha `n_ruas-1` é a quantidade de nomes de rua diferentes do canônico, ditos "variantes"; e 'n_ends-n_ends_dne` nos fornece a quantidade de ocorrências de variantes, por exemplo 297-180=117 na linha que tem 8-1=7 variantes, significa que uma ou mais delas ocorreram muitas vezes, somando 117-7 duplicações desses nomes variantes.
+
 cep    | n_ends | n_ends_dne | n_ruas | Logradouros canônico e {variantes}         
 -------|--------|------------|--------|--------------------------------------------------------------
 02129040 |     51 |         49 |      2 | Praça Rio Brilhante {"TRAVESSA PADRE JOSE DA SILVA OLIVEIRA ROLIM"}
@@ -230,7 +232,7 @@ FROM (
 ) t ORDER BY 1;
 ```
 
-Abaixo, conforme esperado, as colunas <`n_ruas | n_casos | n_ruas_tot | n_ends_tot`> retornam exatamente os mesmos valores que *report1*. A contagem `n_ends_dne_tot` indica o total de endereços com nome de rua que bate com DNE, e `n_ends_var_tot` o seu complemento, que não batem com o DNE.
+Abaixo, conforme esperado, as colunas <`n_ruas | n_casos | n_ruas_tot | n_ends_tot`> retornam exatamente os mesmos valores que *report1*. A contagem `n_ends_dne_tot` indica o total de endereços com nome de rua que bate com DNE, e `n_ends_var_tot` o seu complemento (`n_ends_tot-n_ends_dne_tot`), que não batem com o DNE.
 
 ```
 report2:
