@@ -1,4 +1,6 @@
 A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela não-definitivos, mas já gerando análises confiáveis. 
+## Verificação de CEPs vigentes no CNEFE
+... tem algo no CNEFE que nao esta no DNE? tem algo no DNE que não está no CNEFE
 
 ## Contagem de variantes de nome de rua no CNEFE
 
