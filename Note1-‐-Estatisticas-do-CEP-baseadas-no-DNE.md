@@ -1,11 +1,12 @@
 ## Perfil 1.1 - Quantidade esperada por comprimento do CEP
 
-Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores... e assim por diante. Como o CEP tem 8 dígitos, são esperados 10^8 valores diferentes de CEP (do "00000000" ao "99999999"), mas atualmente só existem 1605136 valores, ou seja, 1605136/10^8 = 1,6%. A taxa de utilização média é baixa. Podemos nos fazer algumas perguntas: 
+Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores... e assim por diante. Como o CEP tem 8 dígitos, são esperados 10^8 valores diferentes de CEP (do "00000000" ao "99999999"), mas atualmente só existem 1605136 valores, ou seja, a _taxa de utilização_ média é 1605136/10^8 = 1,6%. É uma taxa baixa, e podemos nos fazer algumas perguntas:
+* porque é baixa?
 * será que a taxa é desigual, 
-* será que essa taxa é baixa apenas nos primeiros dígitos? ou nos últimos 3 dígitos?
+* será que é baixa apenas nos primeiros dígitos? ou nos últimos 3 dígitos?
 <!-- Como o CEP é fundamentado em contadores seriais, e passados mais de 30 anos esses contadores já foram usados,temos a expectativa natural de observar valores próximos desse máximo teórico. Por ser hierárquico, todavia, essa expectativa nem sempre é satisfeita. Aqui os resultados que descrevem esse "perfil de quantidades": 
 -->
-Podemos então responder visualmente analisando a listagem da quantidade de CEPs por dígito com respectivas taxas de utilização:
+Podemos tentar responder analisando a listagem da quantidade de CEPs por dígito, com respectivas taxas de utilização:
 ```SQL
 create view vw01digtax_cep_tipologia AS
  select *, round(100*taxa_uso,1)||'%' as uso
@@ -27,7 +28,7 @@ select '"'||prefix||'" + '||digitos_pos_prefix||' digitos' as cep,
 from vw01digtax_cep_tipologia;
 ```
 
-CEP         |       núm. de CEPs       |            taxa de utilização             
+CEP         |       Núm. de CEPs       |            Taxa de utilização             
 --------------------|--------------------|---------------------------------
  "0" + 7 digitos    | 125487 em 10000000 | 1.3% (do "01001000" ao "09999899")
  "1" + 7 digitos    | 353742 em 10000000 | 3.5% (do "11010000" ao "19999899")
@@ -52,12 +53,15 @@ CEP         |       núm. de CEPs       |            taxa de utilização
  "0103" + 4 digitos | 106 em 10000       | 1.1% (do "01030000" ao "01039908")
 ...
 
+Percebemos que oscila para mais ou para menos de 1.6%. Não parece ser uma média puxada por valores extremos, é consistente. 
 
-Percebemos que oscila para mais e para menos de 1,6%. Na listagem, todavia, fica difícil de perceber uma tendência, para responder às perguntas feitas.  Vejamos uma sumarização estatística disso:
+A **capacidade ociosa**, da ordem de 98% de subutilização, **é a conta paga pela hierarquia dos 5 primeiros dígitos** do CEP.
+
+Na listagem, todavia, fica difícil de perceber uma tendência.  Vejamos uma sumarização estatística disso:
 ```SQL
 SELECT digitos_pos_prefix,
          round( (PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY taxperc))::numeric, 1)||'%' AS tax_mdn,
-         round( avg(taxperc), 1)||'%' as tax_med,
+         round( avg(taxperc), 1)|| '% ±'||round( stddev_pop(taxperc), 1) ||'%' as tax_med,
          round( min(taxperc), 1)||'%' as min, round( max(taxperc), 1)||'%' as max
   FROM (
    SELECT *, 100*taxa_uso as taxperc
@@ -67,17 +71,15 @@ SELECT digitos_pos_prefix,
 ```
 Dígitos pós-prefixo | Mediana | Média |  Min  |  Max   
 --------------------|---------|---------|------|-------
-7 | 1.5%    | 1.6%    | 0.7%  | 3.5%
-6 | 1.3%    | 1.6%    | 0.2%  | 9.8%
-5 | 1.2%    | 1.8%    | 0.0%  | 18.5%
-4 | 0.8%    | 2.3%    | 0.0%  | 45.2%
-3 | 2.1%    | 5.6%    | 0.1%  | 83.7%
-2 | 10.0%   | 13.8%   | 1.0%  | 100.0%
-1 | 10.0%   | 23.4%   | 10.0% | 100.0%
+7 | 1.5%    | 1.6% ±0.7%   | 0.7%  | 3.5%
+6 | 1.3%    | 1.6% ±1.3%   | 0.2%  | 9.8%
+5 | 1.2%    | 1.8% ±2.1%   | 0.0%  | 18.5%
+4 | 0.8%    | 2.3% ±3.8%   | 0.0%  | 45.2%
+3 | 2.1%    | 5.6% ±7.6%   | 0.1%  | 83.7%
+2 | 10.0%   | 13.8% ±13.9% | 1.0%  | 100%
+1 | 10.0%   | 23.4% ±19.9% | 10.0% | 100%
 
-A média de 1,6% continuou a mesma (que a relativa ao total) em 6 e 7 dígitos pós-prefixo. É esperada a manutenção da média para grandes volumes. A mediana, todavia, teve uma queda consistente até 4 dígitos, saltando em 3 dígitos. A explicação está nos extremos, com máximo próximo de 100% em 3 dígitos. Faz sentido pois o CEP deixa de ser hierárquico nestes 3 últimos dígitos.
-
-A **capacidade ociosa**, da ordem de 98% de subutilização, **é a conta paga pela hierarquia dos 5 primeiros dígitos** do CEP.
+A média de 1,6% continuou a mesma (que a relativa ao total) em 6 e 7 dígitos pós-prefixo. É esperada a manutenção da média para grandes volumes (e seus desvios justamente ficam abaixo das respectivas médias). A mediana, todavia, teve uma queda consistente até 4 dígitos, saltando nos 3 dígitos pós-prefixo (de 0.8% para 2.1%). A explicação está nos extremos, com máximo próximo de 100% em 3 dígitos. Faz sentido, o CEP deixa de ser hierárquico nestes 3 últimos dígitos. 
 
 Além disso, por ter havido distribuição de "faixas de CEP" pelos municípios, em quantidades proporcionais à população da época (na década de 1970 quando o CEP tinha apenas 5 dígitos), surgiram distorções conforme a população prevista se distanciou da real, anos depois. Abaixo alguns casos descritos na seção de [distorções históricas do CEP](https://pt.wikipedia.org/wiki/C%C3%B3digo_de_Endere%C3%A7amento_Postal#Distor%C3%A7%C3%B5es) na Wikipedia. A taxa de utilização também pode ser utilizada demonstrar as distorções. Abaixo os casos subestimados são aqueles onde faltam CEPs, e os superestimados onde sobram:
 
