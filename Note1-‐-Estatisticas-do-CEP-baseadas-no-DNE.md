@@ -127,7 +127,7 @@ A média de 1,6% continuou a mesma (que a relativa ao total) em 6 e 7 dígitos p
 
 Além disso, por ter havido distribuição de "faixas de CEP" pelos municípios, em quantidades proporcionais à população da época (na década de 1970 quando o CEP tinha apenas 5 dígitos), surgiram distorções conforme a população prevista se distanciou da real, anos depois. Abaixo alguns casos descritos na seção de [distorções históricas do CEP](https://pt.wikipedia.org/wiki/C%C3%B3digo_de_Endere%C3%A7amento_Postal#Distor%C3%A7%C3%B5es) na Wikipedia. A taxa de utilização também pode ser utilizada demonstrar as distorções. Abaixo os casos subestimados são aqueles onde faltam CEPs, e os superestimados onde sobram:
 
-Tipo / descrição | Taxa de utilização 
+Plano / Descrição | Taxa de utilização 
 ---------------|---------
 Superestimado / Uberaba, faixa "38000" - "38099" | 5.0% (4936 de 99000)
 Superestimado / Taubaté, faixa "12000" - "12119" | 2.5% (2998 de 119000)
@@ -137,20 +137,19 @@ Subestimado / São Carlos, faixa "13560" - "13577" |15.2% (2580 de 17000)
 
 Como as faixas são de 5 dígitos, faltam 3 para dar 8: devemos comparar com a linha do relatório anterior onde constam 3 dígitos pós-prefixo, cuja média é ~5% (mediana ~2%). Os casos subestimados são da ordem de 2 a 6 vezes mais que os ~5%.
 ```SQL
-CREATE FUNCTION digtax_cep_tipologia (p_ini int default null, p_fim int default 0) 
+CREATE FUNCTION digtax_faixa_cep(p_ini int default null, p_fim int default 0) 
 RETURNS SETOF RECORD AS $f$
   select round(100*count(*)/((p_fim-p_ini)*10^3),1)||'%' as taxa_uso  ,
          count(*) n_ceps, (p_fim-p_ini)*10^3 as n_ideal
-  from cep_tipologia
+  from cep_tipologia -- apenas lista todos os ceps
   where cep5 between p_ini and p_fim
 $f$ language SQL;
 
-select digtax_cep_tipologia(38000,38099);
-select digtax_cep_tipologia(38400,38415);
-select digtax_cep_tipologia(12000,12119);
-select digtax_cep_tipologia(12200,12249);
-select digtax_cep_tipologia(13560,13577);
-
+select digtax_faixa_cep(38000,38099);
+select digtax_faixa_cep(38400,38415);
+select digtax_faixa_cep(12000,12119);
+select digtax_faixa_cep(12200,12249);
+select digtax_faixa_cep(13560,13577);
 ```
 
 ## Perfil 1.2 - Tipos e sua distribuição
@@ -205,4 +204,4 @@ select count(distinct municipio) from cep_unificado; -- 5297
 select 5297-1496;  --     3801
 ```
 
-Ou seja, a contagem bate com a estatística, não há indício de equivoco na contagem. Podemos hoje afirmar que são ~3800 municípios sem "CEP por logradouro". 97% dos dados do DNE são dedicados a apenas 28% dos municípios. Em termos de cobertura territorial a cobertura do CEP é baixa. Ela é boa para a cobetura populacional, pois a população se concentra em ~20% dos municípios.
+Ou seja, a contagem bate com a estatística, não há indício de equivoco na contagem. Podemos hoje afirmar que são ~3800 municípios sem "CEP por logradouro". Portanto **97% dos dados do DNE são dedicados a apenas 28% dos municípios** (\~1500 municípios). Em termos de cobertura territorial a cobertura do CEP é baixa. Ela é boa para a cobetura populacional, pois a população se concentra em ~20% dos municípios.
