@@ -3,16 +3,41 @@
 Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores, 3 dígitos oferecem 10^3=1000 valores, ... e assim por diante. Como o CEP tem 8 dígitos, são esperados 10^8 valores diferentes de CEP (do "00000000" ao "99999999"). Isso define o "limite de capacidade" do CEP. A base DNE permite contar quantos CEPs existem efeticamente em uso, sendo atribuídos a cidades e logradouros. Como o CEP já está faz décadas em uso, é esperado que esteja próximo do seu limite de capacidade.
 
 Atualmente no DNE só existem 1605136 valores, ou seja, a _taxa de utilização_  é 1605136/10^8 = 1,6%. É uma taxa baixa, e podemos nos fazer algumas perguntas:
-* porque é baixa?
-* será que a taxa é desigual? 
-* será que é baixa apenas nos primeiros dígitos? ou nos últimos 3 dígitos?
+1. porque é baixa?
+2. será que a taxa é desigual? 
+3. será que é baixa apenas nos primeiros dígitos? ou nos últimos 3 dígitos?
 <!-- Como o CEP é fundamentado em contadores seriais, e passados mais de 30 anos esses contadores já foram usados,temos a expectativa natural de observar valores próximos desse máximo teórico. Por ser hierárquico, todavia, essa expectativa nem sempre é satisfeita. Aqui os resultados que descrevem esse "perfil de quantidades": 
 -->
+
+A primeira pergunta exige um rápido exercício de teste de hipótese: se fosse um _identificador serial_, a capacidade seria consumida na "faixa" inicial, por exemplo o consumo de 50% da capacidade corresponderia ao uso dos valores "00000000", "00000001", "00000002", ... até "00009999". Já  um _identificador randômico_ consumiria uniformemente todo o espectro de valores possíveis, porém com baixa densidade.  A hipótese mais consistente, baseada em fatos conhecidos da própria **arquitetura do CEP**, é que houve uma composição hierárquica de faixas. A cada prefixo pode-se ou  não consumir toda a capacidade, conforme densidade populacional e/ou uso na região que representa.
+<pre>
+    [ C E P ]  -->  1 2 3 4 5 - 0 0 0
+                    │ │ │ │ │   └───┘
+                    │ │ │ │ │     │
+    ┌───────────────┘ │ │ │ │     └─► Sufixo (Identificador de Distribuição)
+    │                 │ │ │ │
+ 1º Dígito ──► REGIÃO │ │ │ │         (Ex: São Paulo Interior)
+                      │ │ │ │
+    ┌─────────────────┘ │ │ │
+ 2º Dígito ──► SUB-REGIÃO │ │         (Ex: Região de Campinas/Vale do Paraíba)
+                        │ │ │
+    ┌───────────────────┘ │ │
+ 3º Dígito ──► SETOR      │ │         (Ex: Área de triagem da cidade/polo)
+                          │ │
+    ┌─────────────────────┘ │
+ 4º Dígito ──► SUBSETOR     │         (Ex: Divisão interna de transporte)
+                            │
+    ┌───────────────────────┘
+ 5º Dígito ──► DIVISOR DE SUBSETOR    (Ex: Bairro ou setor de rota final)
+</pre>
+
+Será que a hipótese da baixa taxa de utilização se explica mesmo pela hierarquia?
+
 Podemos tentar responder analisando a listagem da quantidade de CEPs por dígito, com respectivas taxas de utilização:
 ```SQL
-create view vw01digtax_cep_tipologia AS
- select *, round(100*taxa_uso,1)||'%' as uso
- from (
+CREATE or replace VIEW vw01digtax_cep_tipologia AS
+ SELECT *, round(100*taxa_uso,1)||'%' as uso
+ FROM (
   select digits, digitos_pos_prefix, t2.qtmax,
         substring(c.cep,1,digits) as prefix, count(*) n_ceps,
         count(*)/( t2.qtmax ) as taxa_uso, min(c.cep), max(c.cep)
@@ -21,38 +46,51 @@ create view vw01digtax_cep_tipologia AS
          from generate_series(1,7) t(digits)
        ) t2
   group by 1,2,3,4
- ) t order by digitos_pos_prefix desc, prefix
+ ) t
+ ORDER BY digitos_pos_prefix DESC, taxa_uso DESC, prefix
 ;
 -- relatório r01a:
-select '"'||prefix||'" + '||digitos_pos_prefix||' digitos' as cep,
+SELECT '"'||prefix||'" + '||digitos_pos_prefix||' digitos' as cep,
     n_ceps ||' em '||10^digitos_pos_prefix as n_ceps,
     round(100*taxa_uso,1)||'% (do "'||min||'" ao "'||max||'")' as uso_perc
-from vw01digtax_cep_tipologia;
+FROM vw01digtax_cep_tipologia;
 ```
 
-CEP         |       Núm. de CEPs       |            Taxa de utilização             
+CEP         |       Núm. de CEPs       |            Taxa de utilização          |   
 --------------------|--------------------|---------------------------------
- "0" + 7 digitos    | 125487 em 10000000 | 1.3% (do "01001000" ao "09999899")
- "1" + 7 digitos    | 353742 em 10000000 | 3.5% (do "11010000" ao "19999899")
- "2" + 7 digitos    | 154641 em 10000000 | 1.5% (do "20005001" ao "29985981")
- "3" + 7 digitos    | 154916 em 10000000 | 1.5% (do "30001959" ao "39995971")
- "4" + 7 digitos    | 99506 em 10000000  | 1.0% (do "40010000" ao "49995970")
- "5" + 7 digitos    | 122285 em 10000000 | 1.2% (do "50010000" ao "59995970")
- "6" + 7 digitos    | 147142 em 10000000 | 1.5% (do "60010000" ao "69990970")
- "7" + 7 digitos    | 216195 em 10000000 | 2.2% (do "70002900" ao "79995970")
- "8" + 7 digitos    | 159244 em 10000000 | 1.6% (do "80002900" ao "89998972")
- "9" + 7 digitos    | &nbsp;71978 em 10000000  | 0.7% (do "90001959" ao "99990971")
- "01" + 6 digitos   | &nbsp;&nbsp;3143 em 1000000    | 0.3% (do "01001000" ao "01553130")
- "02" + 6 digitos   | &nbsp;10728 em 1000000   | 1.1% (do "02001000" ao "02998970")
- "03" + 6 digitos   | &nbsp;10473 em 1000000   | 1.0% (do "03001000" ao "03989989")
+"1" + 7 digitos       | 353742 em 10000000 | 3.5% (do "11010000" ao "19999899")
+"7" + 7 digitos       | 216195 em 10000000 | 2.2% (do "70002900" ao "79995970")
+"8" + 7 digitos       | 159244 em 10000000 | 1.6% (do "80002900" ao "89998972")
+"3" + 7 digitos       | 154916 em 10000000 | 1.5% (do "30001959" ao "39995971")
+"2" + 7 digitos       | 154641 em 10000000 | 1.5% (do "20005001" ao "29985981")
+"6" + 7 digitos       | 147142 em 10000000 | 1.5% (do "60010000" ao "69990970")
+"0" + 7 digitos       | 125487 em 10000000 | 1.3% (do "01001000" ao "09999899")
+"5" + 7 digitos       | 122285 em 10000000 | 1.2% (do "50010000" ao "59995970")
+"4" + 7 digitos       | 99506 em 10000000  | 1.0% (do "40010000" ao "49995970")
+"9" + 7 digitos       | 71978 em 10000000  | 0.7% (do "90001959" ao "99990971")
+"13" + 6 digitos      | 98126 em 1000000   | 9.8% (do "13010000" ao "13998899")
+"18" + 6 digitos      | 49824 em 1000000   | 5.0% (do "18010000" ao "18994899")
+"14" + 6 digitos      | 46097 em 1000000   | 4.6% (do "14001970" ao "14993899")
+"15" + 6 digitos      | 41428 em 1000000   | 4.1% (do "15010010" ao "15999970")
+"75" + 6 digitos      | 40071 em 1000000   | 4.0% (do "75020000" ao "75990970")
+"29" + 6 digitos      | 36084 em 1000000   | 3.6% (do "29010001" ao "29985981")
 ...
- "997" + 5 digitos  | 1809 em 100000     | 1.8% (do "99700010" ao "99795970")
- "998" + 5 digitos  | 62 em 100000       | 0.1% (do "99800000" ao "99895971")
- "999" + 5 digitos  | 54 em 100000       | 0.1% (do "99900000" ao "99990971")
- "0100" + 4 digitos | 79 em 10000        | 0.8% (do "01001000" ao "01009908")
- "0101" + 4 digitos | 122 em 10000       | 1.2% (do "01010000" ao "01019900")
- "0102" + 4 digitos | 82 em 10000        | 0.8% (do "01020000" ao "01029970")
- "0103" + 4 digitos | 106 em 10000       | 1.1% (do "01030000" ao "01039908")
+"90" + 6 digitos      | 2946 em 1000000    | 0.3% (do "90001959" ao "90880990")
+"43" + 6 digitos      | 2191 em 1000000    | 0.2% (do "43700050" ao "43980970")
+"80" + 6 digitos      | 1875 em 1000000    | 0.2% (do "80002900" ao "80820700")
+"291" + 5 digitos     | 18518 em 100000    | 18.5% (do "29100010" ao "29199995")
+"690" + 5 digitos     | 15293 em 100000    | 15.3% (do "69001009" ao "69099899")
+"134" + 5 digitos     | 14845 em 100000    | 14.8% (do "13400005" ao "13499899")
+"132" + 5 digitos     | 14606 em 100000    | 14.6% (do "13201000" ao "13299899")
+"289" + 5 digitos     | 11944 em 100000    | 11.9% (do "28905000" ao "28999971")
+...
+"254" + 5 digitos     | 1 em 100000        | 0.0% (do "25499899" ao "25499899")
+"300" + 5 digitos     | 1 em 100000        | 0.0% (do "30001959" ao "30001959")
+"529" + 5 digitos     | 1 em 100000        | 0.0% (do "52999899" ao "52999899")
+"3940" + 4 digitos    | 4521 em 10000      | 45.2% (do "39400001" ao "39409899")
+"7855" + 4 digitos    | 3542 em 10000      | 35.4% (do "78550001" ao "78559972")
+"1305" + 4 digitos    | 3523 em 10000      | 35.2% (do "13050000" ao "13059869")
+"1348" + 4 digitos    | 3415 em 10000      | 34.2% (do "13480001" ao "13489899")
 ...
 
 Percebemos que oscila para mais ou para menos de 1.6%. Não parece ser uma média puxada por valores extremos, é consistente. 
