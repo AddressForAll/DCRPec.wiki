@@ -1,8 +1,10 @@
-## Perfil 1.1 - Quantidade esperada por comprimento do CEP
+## Perfil 1.1 - Capacidade e taxa de utilização do CEP
 
-Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores... e assim por diante. Como o CEP tem 8 dígitos, são esperados 10^8 valores diferentes de CEP (do "00000000" ao "99999999"), mas atualmente só existem 1605136 valores, ou seja, a _taxa de utilização_ média é 1605136/10^8 = 1,6%. É uma taxa baixa, e podemos nos fazer algumas perguntas:
+Um dígito decimal oferece 10 valores, pois ele pode assumir os valores 0, 1, 2, ... 9. Dois dígitos oferecem 10^2=100 valores, 3 dígitos oferecem 10^3=1000 valores, ... e assim por diante. Como o CEP tem 8 dígitos, são esperados 10^8 valores diferentes de CEP (do "00000000" ao "99999999"). Isso define o "limite de capacidade" do CEP. A base DNE permite contar quantos CEPs existem efeticamente em uso, sendo atribuídos a cidades e logradouros. Como o CEP já está faz décadas em uso, é esperado que esteja próximo do seu limite de capacidade.
+
+Atualmente no DNE só existem 1605136 valores, ou seja, a _taxa de utilização_  é 1605136/10^8 = 1,6%. É uma taxa baixa, e podemos nos fazer algumas perguntas:
 * porque é baixa?
-* será que a taxa é desigual, 
+* será que a taxa é desigual? 
 * será que é baixa apenas nos primeiros dígitos? ou nos últimos 3 dígitos?
 <!-- Como o CEP é fundamentado em contadores seriais, e passados mais de 30 anos esses contadores já foram usados,temos a expectativa natural de observar valores próximos desse máximo teórico. Por ser hierárquico, todavia, essa expectativa nem sempre é satisfeita. Aqui os resultados que descrevem esse "perfil de quantidades": 
 -->
@@ -55,7 +57,7 @@ CEP         |       Núm. de CEPs       |            Taxa de utilização
 
 Percebemos que oscila para mais ou para menos de 1.6%. Não parece ser uma média puxada por valores extremos, é consistente. 
 
-A **capacidade ociosa**, da ordem de 98% de subutilização, **é a conta paga pela hierarquia dos 5 primeiros dígitos** do CEP.
+A **capacidade ociosa**, da ordem de 98% sem utilização, **é a conta paga pela hierarquia dos 5 primeiros dígitos** do CEP.
 
 Na listagem, todavia, fica difícil de perceber uma tendência.  Vejamos uma sumarização estatística disso:
 ```SQL
