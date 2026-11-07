@@ -93,31 +93,35 @@ CEP         |       Núm. de CEPs       |            Taxa de utilização       
 "1348" + 4 digitos    | 3415 em 10000      | 34.2% (do "13480001" ao "13489899")
 ...
 
-Percebemos que oscila para mais ou para menos de 1.6%. Não parece ser uma média puxada por valores extremos, é consistente. 
+Com o prefixo de 1 dígito a taxa média esperada de 1.6% é visível, tendo ao centro o prefixo "8". As taxas maiores nos prefixos "1" (São Paulo), "8" (PR e SC), "3" (MG), "2" (RJ)  são reflexo direto da maior população do Sudeste. Já os prefixos "7" e "8" agregam diversas regiões, bem menos populosas, mas exigindo densa divisão territorial, portanto reserva de faixas de CEP, mesmo que atendendo a uma densidade populacional menor.
 
-A **capacidade ociosa**, da ordem de 98% sem utilização, **é a conta paga pela hierarquia dos 5 primeiros dígitos** do CEP.
+Em seguida os prefixos maiores mostram valores de *taxa de utilização* mais extremos:  prefixos com 2 dígitos de 0.2% a 9.8%; prefixos com 3 dígitos de 0.02% a 18.5%; prefixos com 4 dígitos de 0% a 45.2%. Novamente a hierarquia, com distribuição setorial e populacional heterogênea, gerando muitos casos com baixa taxa de utilização. Podemos concluir o seguinte, devido à arquitetura dos 5 primeiros dígitos do CEP:
 
-Na listagem, todavia, fica difícil de perceber uma tendência.  Vejamos uma sumarização estatística disso:
+> A **capacidade ociosa**, da ordem de 98% sem utilização, **é a conta paga pela hierarquia e heterogeneidade dos 5 primeiros dígitos** do CEP, fixadas da década de 1970.
+
+Na listagem, todavia, fica difícil de perceber uma tendência de médias, desvios e medianas.  Vejamos uma sumarização estatística disso:
 ```SQL
 SELECT digitos_pos_prefix,
          round( (PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY taxperc))::numeric, 1)||'%' AS tax_mdn,
          round( avg(taxperc), 1)|| '% ±'||round( stddev_pop(taxperc), 1) ||'%' as tax_med,
-         round( min(taxperc), 1)||'%' as min, round( max(taxperc), 1)||'%' as max
+         round( min(taxperc), 1)||'%' as min,
+         round( (PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY taxperc))::numeric, 1)||'%' AS p99,
+         round( max(taxperc), 1)||'%' as max                             
   FROM (
    SELECT *, 100*taxa_uso as taxperc
    FROM vw01digtax_cep_tipologia
   ) t
   GROUP BY 1 ORDER BY 1 desc;
 ```
-Dígitos pós-prefixo | Mediana | Média |  Min  |  Max   
---------------------|---------|---------|------|-------
-7 | 1.5%    | 1.6% ±0.7%   | 0.7%  | 3.5%
-6 | 1.3%    | 1.6% ±1.3%   | 0.2%  | 9.8%
-5 | 1.2%    | 1.8% ±2.1%   | 0.0%  | 18.5%
-4 | 0.8%    | 2.3% ±3.8%   | 0.0%  | 45.2%
-3 | 2.1%    | 5.6% ±7.6%   | 0.1%  | 83.7%
-2 | 10.0%   | 13.8% ±13.9% | 1.0%  | 100%
-1 | 10.0%   | 23.4% ±19.9% | 10.0% | 100%
+Dígitos pós-prefixo | Mediana | Média |  Min  | p99 | Max   
+--------------------|---------|---------|------|---|----
+7 | 1.5%    | 1.6% ±0.7%   | 0.7%  | 3.4%   | 3.5%
+6 | 1.3%    | 1.6% ±1.3%   | 0.2%  | 5.1%   | 9.8%
+5 | 1.2%    | 1.8% ±2.1%   | 0.0%  | 10.6%  | 18.5%
+4 | 0.8%    | 2.3% ±3.8%   | 0.0%  | 17.8%  | 45.2%
+\*3 | 2.1%    | 5.6% ±7.6%   | 0.1%  | 32.9%  | 83.7%
+\*2 | 10.0%   | 13.8% ±13.9% | 1.0%  | 62.0%  | 100.0%
+\*1 | 10.0%   | 23.4% ±19.9% | 10.0% | 100.0% | 100.0%
 
 A média de 1,6% continuou a mesma (que a relativa ao total) em 6 e 7 dígitos pós-prefixo. É esperada a manutenção da média para grandes volumes (e seus desvios justamente ficam abaixo das respectivas médias). A mediana, todavia, teve uma queda consistente até 4 dígitos, saltando nos 3 dígitos pós-prefixo (de 0.8% para 2.1%). A explicação está nos extremos, com máximo próximo de 100% em 3 dígitos. Faz sentido, o CEP deixa de ser hierárquico nestes 3 últimos dígitos. 
 
