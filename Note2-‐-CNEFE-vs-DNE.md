@@ -19,17 +19,17 @@ A comparação dos CEPs distintos foi realizada diretamente sobre essa tabela, s
 | CEPs presentes no CNEFE e ausentes no DNE | 7.243 |
 | CEPs presentes no DNE e ausentes no CNEFE | 680.880 |
 
-Assim, **99,2224% dos CEPs distintos do CNEFE foram encontrados no DNE**, enquanto **0,7776% não foram encontrados**. No sentido inverso, aproximadamente **42,42% dos CEPs do DNE não aparecem na fonte CNEFE analisada**.
+Assim, **99,2% dos CEPs distintos do CNEFE foram encontrados no DNE**, enquanto **0,7776% não foram encontrados**. No sentido inverso, aproximadamente **42,42% dos CEPs do DNE não aparecem na fonte CNEFE analisada**.
 
 Ao contar os registros de endereço associados a esses códigos, obtêm-se os seguintes resultados:
 
 | Situação dos endereços | Quantidade | Percentual |
 |---|---:|---:|
-| CEP encontrado no DNE | 99.832.624 | 93,4632% |
-| CEP não encontrado no DNE | 6.982.253 | 6,5368% |
+| CEP encontrado no DNE | 99.832.624 | 93,46% |
+| CEP não encontrado no DNE | 6.982.253 | 6,54% |
 | **Total de endereços** | **106.814.877** | **100%** |
 
-Os **7.243 CEPs não encontrados no DNE**, embora representem apenas **0,7776% dos códigos distintos**, estão associados a **6.982.253 endereços**, ou **6,5368% dos registros**. A divergência, portanto, concentra uma proporção de endereços superior à sua participação na quantidade de códigos.
+Os **7.243 CEPs não encontrados no DNE**, embora representem apenas **0,78% dos códigos distintos**, estão associados a **6.982.253 endereços**, ou **6,54% dos registros**. A divergência, portanto, concentra uma proporção de endereços superior à sua participação na quantidade de códigos.
 
 **Células espaciais na visão materializada**
 
@@ -41,8 +41,8 @@ A visão contém **89.713.517 células ocupadas**. A diferença de **17.101.360 
 
 | Quantidade de CEPs na célula | Células | Percentual |
 |---|---:|---:|
-| Um único CEP | 89.674.279 | 99,9563% |
-| Mais de um CEP | 39.238 | 0,0437% |
+| Um único CEP | 89.674.279 | 99,96% |
+| Mais de um CEP | 39.238 | 0,044% |
 | **Total** | **89.713.517** | **100%** |
 
 As consultas iniciais utilizavam somente `ceps[1]`. Como o array foi construído com `array_agg(DISTINCT cep)`, sem ordenação interna, seu primeiro elemento não representa uma escolha por frequência, prioridade ou outro critério definido.
