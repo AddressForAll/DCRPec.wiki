@@ -1,7 +1,8 @@
 A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela não-definitivos, mas já gerando análises confiáveis.
 
 ## Verificação de CEPs vigentes no CNEFE
-Respondendo às perguntas "tem algo no CNEFE que nao esta no DNE?" e "tem algo no DNE que não está no CNEFE?".
+
+Respondendo às perguntas "tem algo no CNEFE que nao esta no DNE?" e "tem algo no DNE que não está no CNEFE?". Ver [chatgpt.com//6af08945](https://chatgpt.com/c/6af08945-dccc-83e8-ac6a-897a3300d535) com as consultas.
 
 A análise comparou os CEPs presentes na fonte CNEFE com aqueles da tabela `cep_tipologia`, utilizada como referência do DNE. Foram consideradas três unidades de contagem: **registros de endereço, CEPs distintos e células espaciais ocupadas**. Essas unidades representam aspectos diferentes da cobertura e devem ser interpretadas separadamente.
 
