@@ -68,6 +68,27 @@ A fonte `dpvd24.t01filt_ibge_cnefe2022_point` permite afirmar que **6.982.253 re
 
 As conclusões referem-se às bases efetivamente consultadas. A ausência de correspondência não demonstra, isoladamente, que um CEP seja inválido ou que um endereço esteja incorreto. A interpretação das divergências deve considerar as datas de referência, a cobertura e os tratamentos aplicados a cada base.
 
+Resumo:
+| CEPs únicos em `grid_bronze.dpvd24_cnefe2022_point` | Quantidade | Percentual |
+|---|---:|---:|
+| **Total** | **931.499** | **100,0%** |
+| Presentes no DNE | 924.256 | 99,2% |
+| Ausentes no DNE | 7.243 | 0,8% 
+
+```sql
+-- CEPs únicos presentes no DNE:
+SELECT DISTINCT unnest(ceps) AS cep
+ FROM grid_bronze.dpvd24_cnefe2022_point
+ INTERSECT
+ SELECT cep::int FROM cep_tipologia
+;
+-- CEPs únicos ausentes no DNE:
+SELECT DISTINCT unnest(ceps) AS cep
+ FROM grid_bronze.dpvd24_cnefe2022_point
+ EXCEPT
+ SELECT cep::int FROM cep_tipologia
+;
+```
 ----
 
 ## Contagem de variantes de nome de rua no CNEFE
