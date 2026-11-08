@@ -1,6 +1,73 @@
-A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela não-definitivos, mas já gerando análises confiáveis. 
+A seguir uma primeira rodada de análise, ainda com nomes de schema e  tabela não-definitivos, mas já gerando análises confiáveis.
+
 ## Verificação de CEPs vigentes no CNEFE
-... tem algo no CNEFE que nao esta no DNE? tem algo no DNE que não está no CNEFE
+Respondendo às perguntas "tem algo no CNEFE que nao esta no DNE?" e "tem algo no DNE que não está no CNEFE?".
+
+A análise comparou os CEPs presentes na fonte CNEFE com aqueles da tabela `cep_tipologia`, utilizada como referência do DNE. Foram consideradas três unidades de contagem: **registros de endereço, CEPs distintos e células espaciais ocupadas**. Essas unidades representam aspectos diferentes da cobertura e devem ser interpretadas separadamente.
+
+**Registros de endereço e CEPs distintos na fonte CNEFE**
+
+A tabela `dpvd24.t01filt_ibge_cnefe2022_point` contém **106.814.877 registros**, todos com valores distintos de `cod_unico_endereco`. Não foram encontrados registros com CEP nulo ou igual a zero. O conjunto apresenta **931.499 CEPs distintos**.
+
+A comparação dos CEPs distintos foi realizada diretamente sobre essa tabela, sem depender da agregação espacial:
+
+| Situação dos CEPs | Quantidade |
+|---|---:|
+| CEPs distintos no DNE | 1.605.136 |
+| CEPs distintos no CNEFE | 931.499 |
+| CEPs presentes em ambas as bases | 924.256 |
+| CEPs presentes no CNEFE e ausentes no DNE | 7.243 |
+| CEPs presentes no DNE e ausentes no CNEFE | 680.880 |
+
+Assim, **99,2224% dos CEPs distintos do CNEFE foram encontrados no DNE**, enquanto **0,7776% não foram encontrados**. No sentido inverso, aproximadamente **42,42% dos CEPs do DNE não aparecem na fonte CNEFE analisada**.
+
+Ao contar os registros de endereço associados a esses códigos, obtêm-se os seguintes resultados:
+
+| Situação dos endereços | Quantidade | Percentual |
+|---|---:|---:|
+| CEP encontrado no DNE | 99.832.624 | 93,4632% |
+| CEP não encontrado no DNE | 6.982.253 | 6,5368% |
+| **Total de endereços** | **106.814.877** | **100%** |
+
+Os **7.243 CEPs não encontrados no DNE**, embora representem apenas **0,7776% dos códigos distintos**, estão associados a **6.982.253 endereços**, ou **6,5368% dos registros**. A divergência, portanto, concentra uma proporção de endereços superior à sua participação na quantidade de códigos.
+
+**Células espaciais na visão materializada**
+
+A visão materializada `grid_bronze.dpvd24_cnefe2022_point` agrega os registros da fonte pelo identificador espacial `gid`, calculado por `fwa_br.encode(geom, 40)`. Conforme a definição fornecida, essa codificação corresponde a células de aproximadamente 1 m².
+
+Cada linha da visão representa **uma célula ocupada**, contendo dois arrays: `coduniqs`, com os identificadores distintos dos endereços nela agrupados, e `ceps`, com os CEPs distintos associados a esses endereços.
+
+A visão contém **89.713.517 células ocupadas**. A diferença de **17.101.360 linhas** em relação à fonte resulta do agrupamento de múltiplos registros de endereço em uma mesma célula, considerando que a visão esteja atualizada em relação à fonte.
+
+| Quantidade de CEPs na célula | Células | Percentual |
+|---|---:|---:|
+| Um único CEP | 89.674.279 | 99,9563% |
+| Mais de um CEP | 39.238 | 0,0437% |
+| **Total** | **89.713.517** | **100%** |
+
+As consultas iniciais utilizavam somente `ceps[1]`. Como o array foi construído com `array_agg(DISTINCT cep)`, sem ordenação interna, seu primeiro elemento não representa uma escolha por frequência, prioridade ou outro critério definido.
+
+Ao considerar todos os elementos do array, foram identificadas **838 células** cujo primeiro CEP não constava no DNE, mas que possuíam outro CEP encontrado nessa base. A contagem corrigida é:
+
+| Situação das células | Quantidade |
+|---|---:|
+| Primeiro CEP encontrado no DNE | 83.156.380 |
+| Primeiro CEP ausente, mas outro CEP encontrado | 838 |
+| **Pelo menos um CEP encontrado no DNE** | **83.157.218** |
+| **Nenhum CEP encontrado no DNE** | **6.556.299** |
+| **Total de células ocupadas** | **89.713.517** |
+
+Uma célula classificada como tendo correspondência pode conter também CEPs ausentes no DNE: o critério adotado exige apenas que **pelo menos um** de seus CEPs seja encontrado.
+
+A comparação direta dos conjuntos de CEPs também corrigiu a contagem inicial de códigos exclusivos do DNE: de **681.049**, obtidos considerando somente `ceps[1]`, para **680.880**. Portanto, **169 CEPs distintos** estavam presentes no CNEFE, mas não apareciam na primeira posição de nenhum dos arrays consultados.
+
+**Interpretação dos resultados**
+
+A fonte `dpvd24.t01filt_ibge_cnefe2022_point` permite afirmar que **6.982.253 registros de endereço utilizam CEPs não encontrados no DNE**. Já a visão `grid_bronze.dpvd24_cnefe2022_point` permite afirmar que **6.556.299 células ocupadas não possuem nenhum CEP encontrado no DNE**. Esses números não são intercambiáveis: uma célula pode reunir vários endereços e diferentes CEPs.
+
+As conclusões referem-se às bases efetivamente consultadas. A ausência de correspondência não demonstra, isoladamente, que um CEP seja inválido ou que um endereço esteja incorreto. A interpretação das divergências deve considerar as datas de referência, a cobertura e os tratamentos aplicados a cada base.
+
+----
 
 ## Contagem de variantes de nome de rua no CNEFE
 
