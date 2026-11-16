@@ -224,3 +224,71 @@ O campo **Complemento** em Palmas **não** é utilizado para colocar a quadra ou
 * **Número:** `Lote 3`
 * **Complemento:** `Fundos / Clique e Retire`
 
+--------------------
+
+
+
+# Análise sobre a Arquitetura de Endereçamento Horizontal no Distrito Federal
+
+## 1. Visão Geral
+O sistema de endereçamento de Brasília e das Regiões Administrativas do Distrito Federal (DF) substitui o modelo tradicional brasileiro (**Logradouro Nominal + Numeração Métrica de Porta**) por uma **lógica matricial de coordenadas urbanas**, organizada hierarquicamente (Setor > Quadra > Conjunto > Lote).
+
+Embora a estrutura física das vias públicas horizontais no DF possua equivalência direta com uma cidade convencional — conforme refletido na base do **DNE (Correios)** —, a ausência de numeração métrica tradicional altera profundamente a forma como os dados são estruturados tanto pelos cidadãos quanto pelos órgãos oficiais, como comprova o **CNEFE (IBGE)**.
+
+---
+
+## 2. Equivalência Estrutural: Brasil vs. Distrito Federal
+
+No perímetro público (da via arterial até a calçada do imóvel), a malha horizontal consolidada do DF traduz-se diretamente para o padrão convencional brasileiro:
+
+| Camada Espacial | Padrão Convencional (Brasil) | Padrão Horizontal (DF) | Fronteira de Domínio |
+| :--- | :--- | :--- | :--- |
+| **Macro-região** | Bairro / Distrito | Setor Habitacional / RA (`SHIS`, `SHIN`, `SMPW`, `SHVP`) | Perímetro Público |
+| **Eixo Coletor** | Avenida / Bairro Secundário | Quadra / Rua Principal (`QI 13`, `Quadra 14`, `Rua 05`) | Perímetro Público |
+| **Via Local** | Rua / Travessa / Alameda | Conjunto / Chácara (`Conjunto 01`, `Chácara 116`) | Perímetro Público (Limite do CEP) |
+| **Identificador do Imóvel** | Número de Porta (`nº 120`) | Lote (`Lote 08`) | Limite do Meio-Fio (Entrada) |
+| **Subdivisão Interna** | Apartamento / Casa 2 / Fundos | Casa / Fração / Bloco (`Casa B`, `Casa 03`) | Perímetro Privado (Intramuros) |
+
+### Granularidade do CEP no DNE
+Nas áreas urbanas consolidadas e regularizadas do DF, o CEP dos Correios desce até o nível da **via local** (o portão do lote), operando com a mesma precisão de uma rua comum:
+* **Lago Norte (`SHIN QI 13`):** O CEP tronco `71535-000` cobre a quadra, enquanto os CEPs `71535-010`, `71535-020`, etc., individualizam cada `Conjunto`.
+* **Park Way (`SMPW Quadra 14`):** O CEP tronco `71741-400` cobre a quadra, e os CEPs `71741-401`, `71741-402`, etc., individualizam cada `Conjunto`.
+
+*(Nota: Em condomínios horizontais ainda em processo de regularização fundiária, os CEPs ainda são atribuídos por eixo rodoviário ou setor, comportamento análogo ao de áreas de expansão irregular em outras metrópoles brasileiras).*
+
+---
+
+## 3. Onde o Modelo do DF Difere das Cidades Convencionais
+
+Mesmo com o CEP chegando à porta do terreno nas áreas regulares, quatro fatores diferenciam drasticamente o endereçamento horizontal do DF em relação ao padrão nacional:
+
+### 3.1. A Ausência Oficial de Número de Porta (Evidência do CNEFE 2022)
+Diferente do resto do Brasil, onde o identificador do imóvel na rua é um número métrico armazenado no campo numérico principal, Brasília estrutura seus identificadores como **atributos de complemento/modificador** (`Quadra`, `Conjunto`, `Lote`, `Casa`).
+
+Os dados oficiais do **CNEFE 2022 (IBGE)** para o município de Brasília (DF) comprovam que esse padrão não é um erro de preenchimento, mas a regra estrutural do território:
+* **Total de endereços cadastrados no DF:** `1.318.887`
+* **Endereços com `NUM_ENDERECO = 0` (Sem numeração métrica):** `1.284.251` (**97,4% do total**)
+* **Endereços com `NUM_ENDERECO <> 0`:** `34.636` (**2,6% do total**)
+
+**Consequência nos formulários:** Como o identificador na rua chama-se `Lote` e não `Número`, os moradores preenchem sistematicamente `S/N` ou `0` no campo `Número` de sistemas cadastrais e deslocam `Lote 08` para o campo `Complemento` — replicando exatamente a lógica do CNEFE.
+
+### 3.2. Multiplicidade de Casas por Lote (Fração Ideal)
+Nas cidades tradicionais, um lote urbano padrão corresponde a uma única residência na via pública. No DF, normas urbanísticas específicas (especialmente no Park Way, Lago Sul e condomínios horizontais) permitem que grandes lotes originais (de até 20.000 m²) sejam subdivididos em **frações ideais** (geralmente de 4 a 8 casas dentro do mesmo lote).
+* **Impacto:** O terreno mantém uma única entrada oficial pela via pública (`Lote 08`), funcionando internamente como um condomínio fechado. As unidades internas recebem identificadores secundários (`Casa A` a `Casa H`, ou `Casa 01` a `Casa 08`).
+* **Risco de omissão:** Quando o morador preenche apenas o identificador interno (`Casa 2`) no campo `Número` e omite o `Lote` no complemento, torna-se impossível localizar o imóvel na rua, pois existem dezenas de "Casas 2" ao longo do mesmo Conjunto.
+
+### 3.3. Uso Recorrente de CEPs "Tronco" (`...000` / `...00`)
+No DF, cada quadra possui um **CEP tronco** (terminado em `000` ou `00`, como `71535-000` ou `71741-400`) que coexiste com os **CEPs específicos de cada Conjunto** (`71535-010`, `71741-401`).
+* **Impacto:** Como os moradores frequentemente memorizam apenas o CEP genérico da quadra, o dado da via local (`Conjunto`) deixa de ser preenchido automaticamente pela base do DNE e passa a ser inserido manualmente pelo usuário no complemento.
+
+---
+
+## 4. Resumo Comparativo
+
+| Dimensão | Cidade Convencional | Brasília / DF (Horizontal) |
+| :--- | :--- | :--- |
+| **Identificador na Via Pública** | Número métrico de porta (`nº 120`) | Identificador de terreno (`Lote 08`) |
+| **Base Estatística (CNEFE/IBGE)** | Predomínio de `NUM_ENDERECO > 0` | **97,4%** dos registros possuem `NUM_ENDERECO = 0` |
+| **Papel do "Conjunto"** | Condomínio ou bloco habitacional | Via pública local (equivalente à Rua) |
+| **Unidades por Terreno** | 1 número = 1 residência (regra geral) | 1 lote = 1 a 8 casas (`Casa A`, `Casa B`) |
+| **Comportamento em Cadastros** | Campo `Número` preenchido | Campo `Número` como `S/N`/`0`; `Lote` e `Casa` no `Complemento` |
