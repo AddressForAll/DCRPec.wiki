@@ -19,7 +19,7 @@ No entanto, desnormalizar universos distintos em um schema plano gera **compromi
 
 O script SQL consolida os dados unindo 6 frentes do e-DNE através de operações de `UNION ALL`:
 
-1. **Logradouros Comuns:** Trata as ruas, avenidas e vias mapeadas, concatenando o tipo de logradouro quando necessário (`log_sta_tlo = 'S'`) e vinculando o bairro inicial (`bai_nu_ini`).
+1. **Logradouros Comuns:** Trata as ruas, avenidas e vias mapeadas, concatenando o tipo de logradouro quando necessário (`log_sta_tlo = 'S'`) e vinculando o bairro inicial (`bai_nu_ini`). Conforme averiguado nos dados, muitos logradouros já têm o tipo de logradouro definido no próprio campo `log_no`, o que explica boa parte dos casos de `log_sta_tlo = 'N'`.
 2. **Localidades Sede:** Captura os CEPs gerais de municípios e sedes que não possuem ruas mapeadas individualmente.
 3. **Localidades Subordinadas:** Mapeia distritos e povoados através de um *auto-join* relacional (`loc_nu_sub`), utilizando o nome do distrito para alimentar o campo `bairro` e herdando o município-pai.
 4. **Caixas Postais Comunitárias (CPC):** Processa endereços especiais particionando campos de texto livre por vírgulas.
